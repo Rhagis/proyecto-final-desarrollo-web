@@ -67,6 +67,21 @@ export async function moveAnimeToList(anime, lista) {
     return handleResponse(response);
 }
 
+//actualiozar los episodios vistos de un anime
+export async function updateAnimeProgress(anime, episodes) {
+    const response = await fetch(`${API_URL}/anime-list/edit/episodes`, {
+        method: "PUT",
+        credentials: "include",
+        headers: {"Content-Type": "application/json",},
+        body: JSON.stringify({
+            anime_id: anime.animeid,
+            episodios: episodes,
+        }),
+    });
+
+    return handleResponse(response);
+}
+
 //eliminar anime de lista
 export async function removeAnimeFromList(anime, lista) {
     const response = await fetch(`${API_URL}/anime-list/remove`, {
@@ -120,4 +135,33 @@ export async function removeMangaFromList(manga, lista) {
   return handleResponse(response);
 }
 
+//actualizo la cantidad de capitulos de un manga
+export async function updateMangaEpisodes(manga, episodes) {
+    const response = await fetch(`${API_URL}/manga-list/edit/episodes`, {
+        method: "PUT",
+        credentials: "include",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            mangaId: manga.mangaid,
+            episodios: episodes,
+        }),
+    });
 
+    return handleResponse(response);
+}
+
+
+//actualizo la cantidad de volumenes
+export async function updateMangaVolumes(manga, volumes) {
+    const response = await fetch(`${API_URL}/manga-list/edit/volumes`, {
+        method: "PUT",
+        credentials: "include",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            mangaId: manga.mangaid,
+            volumes,
+        }),
+    });
+
+    return handleResponse(response);
+}
