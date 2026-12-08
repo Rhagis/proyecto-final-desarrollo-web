@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getAnimeList, moveAnimeToList } from "../services/lists.api";
 import styles from "./AnimeDetail.module.css";
+import { limpiarHTML } from "../utils/limpiarHTML";
 
 const opcionesEstado = [
   { valor: "enProgreso", nombre: "Viendo", campo: "animeEnProgreso" },
@@ -101,7 +102,7 @@ function AnimeDetail() {
           setEpisodiosVistos(String(animeGuardado.episodiosVistos ?? 0));
         }
       } catch (error) {
-        if (active && error.message !== "User list not found.") {
+        if (active && error.message !== "Lista de usuario no encontrada.") {
           console.error("Error al obtener las listas de anime:", error);
           setErrorLista("No se pudo comprobar si la serie ya está en tus listas.");
         }
@@ -245,7 +246,7 @@ function AnimeDetail() {
             </p>
           )}
           {anime.description && (
-            <p className={styles.descripcion}>{anime.description}</p>
+            <p className={styles.descripcion}>{limpiarHTML(anime.description)}</p>
           )}
         </div>
       </div>

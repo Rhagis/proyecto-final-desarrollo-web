@@ -49,7 +49,7 @@ function Home() {
 
         {/*primera fila, temporada actual*/}
         <div className={styles.linea}>
-          <p className={styles.titulo}>Temporada actua de Anime</p>
+          <p className={styles.titulo}>Temporada actual de Anime</p>
           <Link className={styles.verTodo} to="/anime">
             Ver todo
           </Link>
