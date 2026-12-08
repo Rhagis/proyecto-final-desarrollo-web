@@ -14,6 +14,7 @@ import ParaVer from "./pages/Listas/ParaVer";
 import Completas from "./pages/Listas/Completas";
 import Abandonadas from "./pages/Listas/Abandonadas";
 import { getCurrentUser, logout } from "./services/auth.api";
+import { useNavigate } from "react-router-dom";
 
 function App() {
   const [modalType, setModalType] = useState(null);
@@ -21,6 +22,8 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
   const [authNotice, setAuthNotice] = useState("");
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
@@ -69,6 +72,7 @@ function App() {
     try {
       await logout();
       setUser(null);
+      navigate("/");
     } catch (error) {
       setAuthError(error.message || "No se pudo cerrar sesión.");
       console.error("Error al cerrar sesión:", error);
