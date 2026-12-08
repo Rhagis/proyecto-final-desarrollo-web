@@ -289,12 +289,16 @@ const getAnimeById = async (id) => {
         throw error;
     }
 };
-const getMangaList = async (page = 1, perPage = 10) => {
+const getMangaList = async (page = 1, perPage = 10, status = null, sort = null) => {
     try {
         const query = `
-        query ($page: Int, $perPage: Int) {
+        query ($page: Int, $perPage: Int, $status: MediaStatus, $sort: [MediaSort]) {
             Page(page: $page, perPage: $perPage) {
-                media(type: MANGA) {
+                media(
+                    type: MANGA
+                    status: $status
+                    sort: $sort
+                ) {
                     id
                     title {
                         romaji
@@ -314,7 +318,9 @@ const getMangaList = async (page = 1, perPage = 10) => {
 
         const variables = {
             page: Number(page),
-            perPage: Number(perPage)
+            perPage: Number(perPage),
+            status,
+            sort: sort ? [sort] : null
         };
 
         const response = await axios.post(BASE_URL, {
@@ -325,7 +331,7 @@ const getMangaList = async (page = 1, perPage = 10) => {
         return response.data;
     }
     catch(error){
-        console.error('Error fetching manga list:', error);
+        console.error('Error al obtener la lista de mangas:', error);
         throw error;
     }
 };

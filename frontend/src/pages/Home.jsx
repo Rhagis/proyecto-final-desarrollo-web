@@ -1,24 +1,72 @@
+import { useState, useEffect } from "react";
 import CarruselImagenes from "../components/layout/CarruselImagenes";
 import MiniCard from "../components/layout/MiniCard";
 import { Link } from "react-router-dom";
 import styles from "./Home.module.css";
 
+import { getCurrentSeason } from "../services/anime.api";
+import { getMangasEnPublicacion } from "../services/manga.api";
+
 function Home() {
+
+  //estados para almacenar los animes de cada categoria
+  const [animestemporada, setAnimesTemporada] = useState([]);
+  //para guardar mangas en publicacion
+  const [mangasEnPublicacion, setMangasEnPublicacion] = useState([]);
+
+  useEffect(() => {
+    //obtengo los animes de temporada
+    const cargarAnimes = async () => {
+      try {
+        const datos = await getCurrentSeason();
+        setAnimesTemporada(datos);
+      } catch (error) {
+        console.error("Error al cargar los animes:", error);
+      }
+    };
+
+    //obtengo los mangas en publicacion
+    const cargarMangas = async () => {
+      try {
+        const datos = await getMangasEnPublicacion();
+        setMangasEnPublicacion(datos)
+      } catch (error) {
+        console.error("Error al cargar los mangas:", error);
+      } 
+    };
+
+    cargarAnimes();
+    cargarMangas();
+  }, []);
+
+
   return (
     <div>
 
       <main className={styles.main}>
 
         <CarruselImagenes />
+
+        {/*primera fila, temporada actual*/}
         <div className={styles.linea}>
-          <p className={styles.titulo}>Temporada actual</p>
+          <p className={styles.titulo}>Temporada actua de Anime</p>
           <Link className={styles.verTodo} to="/anime">
             Ver todo
           </Link>
         </div>
-        <MiniCard />
-        <h1>Ya vamos a ver para que sirve esto</h1>
-        <p>Todavia no se que poner aca XP</p>
+        <MiniCard animes={animestemporada} />
+
+        {/*segunda fila, mangas en publicacion*/}
+        <div className={styles.linea}>
+          <p className={styles.titulo}>Mangas actualmete en publicación</p>
+          <Link className={styles.verTodo} to="/manga">
+            Ver todo
+          </Link>
+        </div>
+        <MiniCard
+          animes={mangasEnPublicacion}
+          tipoContenido="manga"
+        />
       </main>
     </div>
   );

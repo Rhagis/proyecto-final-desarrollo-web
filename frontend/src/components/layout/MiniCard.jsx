@@ -1,39 +1,27 @@
-import axios from "axios";
-import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import styles from "./MiniCard.module.css";
 
-function MiniCard() {
-    const [animes, setAnimes] = useState([]);
+//recibo los animes desde el componente que los usa
+function MiniCard({ animes = [], tipoContenido = "anime" }) {
 
-    useEffect(() => {
-        const cargarAnimes = async () => {
-            try {
-                const response = await axios.get(
-                    "http://localhost:3000/anime/current-season"
-                );
-                setAnimes(response.data.data.Page.media);
-            } catch (error) {
-                console.error("Error al obtener los animes:", error);
-            }
-        };
-
-        cargarAnimes();
-    }, []);
-
+    //si no hay datos
     if (animes.length === 0) return null;
+
+    //defino la ruta segun en tipo de contenido
+    const ruta = tipoContenido === "manga" ? "/manga" : "/anime"
 
     return (
         <section className={styles.minicard}>
-            {/*con el .map genero una card para cada serie recibida desde la API */}
+
+            {/*genero la card por cada anime recibido*/}
             {animes.slice(0, 5).map((anime) => (
                 <Link
                     className={styles.minicard_slide}
                     key={anime.id}
-                    to={`/anime/${anime.id}`}
-                    aria-label={`Ver detalles de ${anime.title?.romaji ?? "anime"}`}
+                    to={`${ruta}/${anime.id}`}
+                    aria-label={`Ver detalles de ${anime.title?.romaji ?? tipoContenido}`}
                     style={{
-                        backgroundImage: `url(${anime.coverImage?.large})`,
+                        backgroundImage: `url(${anime.coverImage?.large})`
                     }}
                 >
                     <div className={styles.minicard_contenido}>
