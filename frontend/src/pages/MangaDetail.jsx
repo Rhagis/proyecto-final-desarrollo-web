@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { getMangaList, moveMangaToList } from "../services/lists.api";
 import styles from "./AnimeDetail.module.css";
 import { limpiarHTML } from "../utils/limpiarHTML";
+import { tieneGeneroBloqueado } from "../utils/tieneGeneroBloqueado";
 
 const opcionesEstado = [
   { valor: "enProgreso", nombre: "Leyendo", campo: "mangaEnProgreso" },
@@ -51,6 +52,11 @@ function MangaDetail() {
       try {
         const response = await axios.get(`http://localhost:3000/mangas/${mangaId}`);
         const mangaEncontrado = response.data?.data?.Media;
+
+        if (tieneGeneroBloqueado(mangaEncontrado?.genres)) {
+          if (active) setError("Este manga no está disponible.");
+          return;
+        }
 
         if (!mangaEncontrado) {
           throw new Error("No se encontró la información de este manga.");

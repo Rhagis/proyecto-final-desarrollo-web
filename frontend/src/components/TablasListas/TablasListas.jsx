@@ -18,6 +18,7 @@ import {
   updateMangaVolumes,
 } from "../../services/lists.api";
 import ConfirmarCompletadoModal from "./ConfirmarCompletadoModal";
+import { tieneGeneroBloqueado } from "../../utils/tieneGeneroBloqueado";
 
 function TablasListas({
   titulo,
@@ -276,7 +277,7 @@ function TablasListas({
         const obras = respuesta?.[nombreLista] ?? [];
 
         //consulto los detalles de cada serie para recuperar los totales
-        const obrasConTotales = await Promise.all(
+        const obrasConTotales = (await Promise.all(
           obras.map(async (obra) => {
             try {
               //consulto el detalle segun el tipo de contenido
@@ -292,6 +293,7 @@ function TablasListas({
 
               //si no se encuentra el detalle
               if (!detalle) return obra;
+              if (tieneGeneroBloqueado(detalle.genres)) return null;
 
               //agrego los totales sin modificar los datos originales
               if (tipoContenido === "anime") {
@@ -312,7 +314,7 @@ function TablasListas({
               return obra;
             }
           })
-        );
+        )).filter(Boolean);
 
         //solo actualizo si la consulta sigue vigente
         if (!cancelado) {

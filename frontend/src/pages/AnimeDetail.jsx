@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { getAnimeList, moveAnimeToList } from "../services/lists.api";
 import styles from "./AnimeDetail.module.css";
 import { limpiarHTML } from "../utils/limpiarHTML";
+import { tieneGeneroBloqueado } from "../utils/tieneGeneroBloqueado";
 
 const opcionesEstado = [
   { valor: "enProgreso", nombre: "Viendo", campo: "animeEnProgreso" },
@@ -47,6 +48,11 @@ function AnimeDetail() {
       try {
         const response = await axios.get(`http://localhost:3000/anime/${animeId}`);
         const animeEncontrado = response.data?.data?.Media;
+
+        if (tieneGeneroBloqueado(animeEncontrado?.genres)) {
+          if (active) setError("Este anime no está disponible.");
+          return;
+        }
 
         if (!animeEncontrado) {
           throw new Error("No se encontró la información de esta serie.");

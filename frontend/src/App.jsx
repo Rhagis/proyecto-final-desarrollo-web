@@ -11,6 +11,7 @@ import Registro from "./pages/Register";
 import AnimeDetail from "./pages/AnimeDetail";
 import MangaDetail from "./pages/MangaDetail";
 import BrowseAnime from "./pages/BrowseAnime";
+import CurrentSeasonAnime from "./pages/CurrentSeasonAnime";
 import BrowseManga from "./pages/BrowseManga";
 import Viendo from "./pages/Listas/Viendo";
 import ParaVer from "./pages/Listas/ParaVer";
@@ -110,6 +111,10 @@ function App() {
                 }
               />
               <Route path="/anime" element={<BrowseAnime />} />
+              <Route
+                path="/anime/temporada-actual"
+                element={<CurrentSeasonAnime />}
+              />
               <Route path="/anime/:id" element={<AnimeDetail />} />
               <Route path="/manga" element={<BrowseManga />} />
               <Route path="/manga/:id" element={<MangaDetail />} />

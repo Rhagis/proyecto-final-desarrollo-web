@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import styles from "./MiniCard.module.css";
 
 //recibo los animes desde el componente que los usa
-function MiniCard({ animes = [], tipoContenido = "anime" }) {
+function MiniCard({ animes = [], tipoContenido = "anime", limit = 5 }) {
 
     //si no hay datos
     if (animes.length === 0) return null;
@@ -14,7 +14,7 @@ function MiniCard({ animes = [], tipoContenido = "anime" }) {
         <section className={styles.minicard}>
 
             {/*genero la card por cada anime recibido*/}
-            {animes.slice(0, 5).map((anime) => (
+            {animes.slice(0, limit).map((anime) => (
                 <Link
                     className={styles.minicard_slide}
                     key={anime.id}

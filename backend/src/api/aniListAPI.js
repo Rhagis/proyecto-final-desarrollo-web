@@ -2,6 +2,14 @@
 import axios from "axios";
 
 const BASE_URL = "https://graphql.anilist.co";
+const EXCLUDED_GENRES = [
+    "Hentai",
+    "Ecchi",
+    "Erotic",
+    "Erotica",
+    "Erotico",
+    "Eroticos"
+];
 
 const getNextSeason = () => {
             const fecha = new Date();
@@ -78,9 +86,9 @@ const currentSeason = () => {
 const getAnimeList = async (page = 1, perPage = 10, sort = null, genre = null) => {
 try {
     const query = `
-    query ($page: Int, $perPage: Int, $sort: [MediaSort], $genre: String) {
+    query ($page: Int, $perPage: Int, $sort: [MediaSort], $genre: String, $excludedGenres: [String]) {
         Page(page: $page, perPage: $perPage) {
-            media(type: ANIME, sort: $sort, genre: $genre) {
+            media(type: ANIME, sort: $sort, genre: $genre, genre_not_in: $excludedGenres) {
                 id
                 title {
                     romaji
@@ -102,7 +110,8 @@ try {
         page: Number(page),
         perPage: Number(perPage),
         sort: sort ? [sort] : null,
-        genre
+        genre,
+        excludedGenres: EXCLUDED_GENRES
     };
 
     const response = await axios.post(BASE_URL, {
@@ -121,12 +130,13 @@ const getAnimeBanner = async (page = 1, perPage = 5) => {
     const { season, year } = getNextSeason();
     try {
         const query = `
-        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int) {
+        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int, $excludedGenres: [String]) {
             Page(page: $page, perPage: $perPage) {
                 media(type: ANIME
                         sort: POPULARITY_DESC
                         season: $season
                         seasonYear: $seasonYear
+                        genre_not_in: $excludedGenres
                         ) {
                     id
                     title {
@@ -152,7 +162,8 @@ const getAnimeBanner = async (page = 1, perPage = 5) => {
             page: Number(page),
             perPage: Number(perPage),
             season,
-            seasonYear: year
+            seasonYear: year,
+            excludedGenres: EXCLUDED_GENRES
         };
 
         const response = await axios.post(BASE_URL, {
@@ -170,12 +181,13 @@ const getAnimeCurrentSeason = async (page = 1, perPage = 50) => {
     const { season, year } = currentSeason();
     try {
         const query = `
-        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int) {
+        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int, $excludedGenres: [String]) {
             Page(page: $page, perPage: $perPage) {
                 media(type: ANIME
                         sort: POPULARITY_DESC
                         season: $season
                         seasonYear: $seasonYear
+                        genre_not_in: $excludedGenres
                         ) {
                     id
                     title {
@@ -199,7 +211,8 @@ const getAnimeCurrentSeason = async (page = 1, perPage = 50) => {
             page: Number(page),
             perPage: Number(perPage),
             season,
-            seasonYear: year
+            seasonYear: year,
+            excludedGenres: EXCLUDED_GENRES
         };
 
         const response = await axios.post(BASE_URL, {
@@ -328,7 +341,7 @@ const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status 
             page: Number(page),
             perPage: Number(perPage),
             sort: [sort],
-            excludedGenres: ["Hentai"],
+            excludedGenres: EXCLUDED_GENRES,
             genre
         };
         if (status) {
@@ -434,12 +447,12 @@ const getMangaById = async (id) => {
 const getTopMangaList = async (page = 1, perPage = 5) => {
     try {
         const query = `
-        query ($page: Int, $perPage: Int) {
+        query ($page: Int, $perPage: Int, $excludedGenres: [String]) {
             Page(page: $page, perPage: $perPage) {
                 media(
                     type: MANGA
                     sort: SCORE_DESC
-                    genre_not_in: ["Hentai"]
+                    genre_not_in: $excludedGenres
                     isAdult: false
                 ) {
                     id
@@ -462,7 +475,8 @@ const getTopMangaList = async (page = 1, perPage = 5) => {
 
         const variables = {
             page: Number(page),
-            perPage: Number(perPage)
+            perPage: Number(perPage),
+            excludedGenres: EXCLUDED_GENRES
         };
 
         const response = await axios.post(BASE_URL, {
