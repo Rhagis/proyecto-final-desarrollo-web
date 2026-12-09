@@ -15,3 +15,24 @@ export const getMangasEnPublicacion = async (sort = "POPULARITY_DESC") => {
 
     return response.data.data.Page.media;
 }
+
+//obtengo mangas mejor puntuados
+export const getMangasMejorPuntuados = async () => {
+    try {
+        const response = await axios.get(
+            "http://localhost:3000/mangas/mejor-puntuados",
+            {
+                params: {
+                    page: 1,
+                    perPage: 5,
+                }
+            }
+        );
+
+        return response.data.data.Page.media;
+
+    } catch (error) {
+        console.error("Error al obtener los mangas mejor puntuados.", error);
+        throw error;
+    }
+};

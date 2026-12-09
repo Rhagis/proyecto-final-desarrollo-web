@@ -289,15 +289,17 @@ const getAnimeById = async (id) => {
         throw error;
     }
 };
-const getMangaList = async (page = 1, perPage = 10, status = null, sort = null) => {
+const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status = null) => {
     try {
         const query = `
-        query ($page: Int, $perPage: Int, $status: MediaStatus, $sort: [MediaSort]) {
+        query ($page: Int, $perPage: Int, $sort: [MediaSort], $status: MediaStatus, $excludedGenres: [String]) {
             Page(page: $page, perPage: $perPage) {
                 media(
                     type: MANGA
-                    status: $status
                     sort: $sort
+                    status: $status
+                    genre_not_in: $excludedGenres
+                    isAdult: false
                 ) {
                     id
                     title {
@@ -311,6 +313,7 @@ const getMangaList = async (page = 1, perPage = 10, status = null, sort = null) 
                     genres
                     averageScore
                     popularity
+                    status
                 }
             }
         }
@@ -319,21 +322,23 @@ const getMangaList = async (page = 1, perPage = 10, status = null, sort = null) 
         const variables = {
             page: Number(page),
             perPage: Number(perPage),
+            sort: [sort],
             status,
-            sort: sort ? [sort] : null
+            excludedGenres: ["Hentai"]
         };
-
+               
         const response = await axios.post(BASE_URL, {
             query,
             variables
         });
-        console.log(response.data);
+ 
         return response.data;
     }
     catch(error){
         console.error('Error al obtener la lista de mangas:', error);
         throw error;
     }
+    
 };
 
 const getMangaById = async (id) => {
@@ -416,4 +421,55 @@ const getMangaById = async (id) => {
     }
 };
 
-export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById };
+
+// Obtiene los mangas mejor puntuados directamente desde AniList
+const getTopMangaList = async (page = 1, perPage = 5) => {
+    try {
+        const query = `
+        query ($page: Int, $perPage: Int) {
+            Page(page: $page, perPage: $perPage) {
+                media(
+                    type: MANGA
+                    sort: SCORE_DESC
+                    genre_not_in: ["Hentai"]
+                    isAdult: false
+                ) {
+                    id
+                    title {
+                        romaji
+                        english
+                        native
+                    }
+                    coverImage {
+                        large
+                    }
+                    genres
+                    averageScore
+                    popularity
+                    status
+                }
+            }
+        }
+        `;
+
+        const variables = {
+            page: Number(page),
+            perPage: Number(perPage)
+        };
+
+        const response = await axios.post(BASE_URL, {
+            query,
+            variables
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error("Error al obtener los mangas mejor puntuados:", error);
+        throw error;
+    }
+};
+
+
+
+
+export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById, getTopMangaList };

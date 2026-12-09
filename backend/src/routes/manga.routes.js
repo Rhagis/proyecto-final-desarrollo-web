@@ -1,10 +1,11 @@
 import express from 'express';
-import { obtenerMangas, obtenerMangaPorId } from '../controllers/manga.controller.js';
+import { obtenerMangas, obtenerMangaPorId, obtenerMangasMejorPuntuados } from '../controllers/manga.controller.js';
 
 
 const router = express.Router();
 
 router.get("/", obtenerMangas);
+router.get("/mejor-puntuados", obtenerMangasMejorPuntuados);
 router.get("/:id", obtenerMangaPorId);
 
 export default router;

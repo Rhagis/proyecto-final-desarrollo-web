@@ -1,21 +1,36 @@
-import { getMangaList, getMangaById } from '../api/aniListAPI.js';
+import { getMangaList, getMangaById, getTopMangaList } from '../api/aniListAPI.js';
 
 const obtenerMangas = async (req, res) => {
     const page = Number(req.query.page) || 1;
     const perPage = Number(req.query.perPage) || 50;
 
     //recibo los filtros adicionales
+    const sort = req.query.sort || "SCORE_DESC";
     const status = req.query.status || null;
-    const sort = req.query.sort || null;
 
     try {
-        const mangas = await getMangaList(page, perPage, status, sort);
+        const mangas = await getMangaList(page, perPage, sort, status);
         res.status(200).json(mangas);
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
         console.error('Error obteniendo mangas:', error);
     }
 };
+
+
+const obtenerMangasMejorPuntuados = async (req, res) => {
+    const page = Number(req.query.page) || 1;
+    const perPage = Number(req.query.perPage) || 5;
+
+    try {
+        const mangas = await getTopMangaList(page, perPage);
+        res.status(200).json(mangas);
+    } catch (error) {
+        console.error("Error obteniendo los mangas mejor puntuados:", error);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
 
 const obtenerMangaPorId = async (req, res) => {
     const { id } = req.params;
@@ -31,4 +46,4 @@ const obtenerMangaPorId = async (req, res) => {
     }
 };
 
-export { obtenerMangas, obtenerMangaPorId };
+export { obtenerMangas, obtenerMangaPorId, obtenerMangasMejorPuntuados };

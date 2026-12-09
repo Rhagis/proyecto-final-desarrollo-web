@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import styles from "./Home.module.css";
 
 import { getCurrentSeason } from "../services/anime.api";
-import { getMangasEnPublicacion } from "../services/manga.api";
+import { getMangasEnPublicacion, getMangasMejorPuntuados } from "../services/manga.api";
 
 function Home() {
 
@@ -13,6 +13,8 @@ function Home() {
   const [animestemporada, setAnimesTemporada] = useState([]);
   //para guardar mangas en publicacion
   const [mangasEnPublicacion, setMangasEnPublicacion] = useState([]);
+  //para guardar los mangas mejor puntuados
+  const [mangasMejorPuntuados, setMangasMejorPuntuados] = useState([]);
 
   useEffect(() => {
     //obtengo los animes de temporada
@@ -35,8 +37,19 @@ function Home() {
       } 
     };
 
+    //obtengo los mangas mejor puntuados
+    const cargarMangasMejorPuntuados = async () => {
+      try {
+        const datos = await getMangasMejorPuntuados();
+        setMangasMejorPuntuados(datos);
+      } catch (error) {
+        console.error("Error al cargar los mangas mejor puntuados:", error);
+      }
+    };
+
     cargarAnimes();
     cargarMangas();
+    cargarMangasMejorPuntuados();
   }, []);
 
 
@@ -67,6 +80,19 @@ function Home() {
           animes={mangasEnPublicacion}
           tipoContenido="manga"
         />
+
+        {/*tercera fila, mangas mejor puntuados*/}
+        <div className={styles.linea}>
+          <p className={styles.titulo}>Mangas mejor puntuados</p>
+          <Link className={styles.verTodo} to="/manga">
+            Ver todo
+          </Link>
+        </div>
+        <MiniCard
+          animes={mangasMejorPuntuados}
+          tipoContenido="manga"
+        />
+
       </main>
     </div>
   );
