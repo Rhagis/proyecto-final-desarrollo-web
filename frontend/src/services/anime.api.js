@@ -23,3 +23,19 @@ export const getTopRatedAnime = async () => {
 
     return response.data.data.Page.media;
 }
+
+export const getAnimeByGenre = async (genre) => {
+    const response = await axios.get(
+        "http://localhost:3000/anime",
+        {
+            params: {
+                page: 1,
+                perPage: 5,
+                sort: "POPULARITY_DESC",
+                genre
+            }
+        }
+    );
+
+    return response.data.data.Page.media;
+}

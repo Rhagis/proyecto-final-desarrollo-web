@@ -75,12 +75,12 @@ const currentSeason = () => {
     };
 };
 
-const getAnimeList = async (page = 1, perPage = 10, sort = null) => {
+const getAnimeList = async (page = 1, perPage = 10, sort = null, genre = null) => {
 try {
     const query = `
-    query ($page: Int, $perPage: Int, $sort: [MediaSort]) {
+    query ($page: Int, $perPage: Int, $sort: [MediaSort], $genre: String) {
         Page(page: $page, perPage: $perPage) {
-            media(type: ANIME, sort: $sort) {
+            media(type: ANIME, sort: $sort, genre: $genre) {
                 id
                 title {
                     romaji
@@ -101,7 +101,8 @@ try {
     const variables = {
         page: Number(page),
         perPage: Number(perPage),
-        sort: sort ? [sort] : null
+        sort: sort ? [sort] : null,
+        genre
     };
 
     const response = await axios.post(BASE_URL, {
@@ -290,16 +291,19 @@ const getAnimeById = async (id) => {
         throw error;
     }
 };
-const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status = null) => {
+const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status = null, genre = null) => {
     try {
+        const statusVariable = status ? ", $status: MediaStatus" : "";
+        const statusFilter = status ? "status: $status" : "";
         const query = `
-        query ($page: Int, $perPage: Int, $sort: [MediaSort], $status: MediaStatus, $excludedGenres: [String]) {
+        query ($page: Int, $perPage: Int, $sort: [MediaSort], $excludedGenres: [String], $genre: String${statusVariable}) {
             Page(page: $page, perPage: $perPage) {
                 media(
                     type: MANGA
                     sort: $sort
-                    status: $status
+                    ${statusFilter}
                     genre_not_in: $excludedGenres
+                    genre: $genre
                     isAdult: false
                 ) {
                     id
@@ -324,9 +328,12 @@ const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status 
             page: Number(page),
             perPage: Number(perPage),
             sort: [sort],
-            status,
-            excludedGenres: ["Hentai"]
+            excludedGenres: ["Hentai"],
+            genre
         };
+        if (status) {
+            variables.status = status;
+        }
                
         const response = await axios.post(BASE_URL, {
             query,

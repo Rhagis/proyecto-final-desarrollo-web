@@ -5,7 +5,8 @@ const obtenerAnimes = async (req, res) => {
         const page = Number(req.query.page) || 1;
         const perPage = Number(req.query.perPage) || 50;
         const sort = req.query.sort || null;
-        const animeList = await getAnimeList(page, perPage, sort);
+        const genre = req.query.genre || null;
+        const animeList = await getAnimeList(page, perPage, sort, genre);
         if (!animeList) {
            
             return res.status(404).json({ error: 'No anime list found' });

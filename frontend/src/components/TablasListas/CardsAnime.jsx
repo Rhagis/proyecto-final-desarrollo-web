@@ -30,7 +30,7 @@ function CardsAnime({ datos = [], onEditar}) {
                                     -
                                 </button>
                                 <span>
-                                    {anime.episodiosVistos ?? 0} /{" "}
+                                    {anime.episodes ?? anime.episodiosVistos ?? 0} /{" "}
                                     {anime.episodiosTotales ?? "?"}
                                 </span>
                                 <button className={styles.progressButton} type="button" aria-label="Aumentar episodios vistos">

@@ -9,6 +9,9 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Registro from "./pages/Register";
 import AnimeDetail from "./pages/AnimeDetail";
+import MangaDetail from "./pages/MangaDetail";
+import BrowseAnime from "./pages/BrowseAnime";
+import BrowseManga from "./pages/BrowseManga";
 import Viendo from "./pages/Listas/Viendo";
 import ParaVer from "./pages/Listas/ParaVer";
 import Completas from "./pages/Listas/Completas";
@@ -106,25 +109,10 @@ function App() {
                   </div>
                 }
               />
-              <Route
-                path="/anime"
-                element={
-                  <div className="section">
-                    <h1>Anime</h1>
-                    <p>Listado de anime.</p>
-                  </div>
-                }
-              />
+              <Route path="/anime" element={<BrowseAnime />} />
               <Route path="/anime/:id" element={<AnimeDetail />} />
-              <Route
-                path="/manga"
-                element={
-                  <div className="section">
-                    <h1>Manga</h1>
-                    <p>Listado de manga.</p>
-                  </div>
-                }
-              />
+              <Route path="/manga" element={<BrowseManga />} />
+              <Route path="/manga/:id" element={<MangaDetail />} />
               <Route
                 path="/login"
                 element={<Login onSuccess={handleLoginSuccess} />}

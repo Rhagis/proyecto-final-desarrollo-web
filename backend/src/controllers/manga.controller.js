@@ -7,9 +7,10 @@ const obtenerMangas = async (req, res) => {
     //recibo los filtros adicionales
     const sort = req.query.sort || "SCORE_DESC";
     const status = req.query.status || null;
+    const genre = req.query.genre || null;
 
     try {
-        const mangas = await getMangaList(page, perPage, sort, status);
+        const mangas = await getMangaList(page, perPage, sort, status, genre);
         res.status(200).json(mangas);
     } catch (error) {
         res.status(500).json({ message: 'Server error' });

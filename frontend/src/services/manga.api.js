@@ -36,3 +36,19 @@ export const getMangasMejorPuntuados = async () => {
         throw error;
     }
 };
+
+export const getMangaByGenre = async (genre) => {
+    const response = await axios.get(
+        "http://localhost:3000/mangas",
+        {
+            params: {
+                page: 1,
+                perPage: 5,
+                sort: "POPULARITY_DESC",
+                genre
+            }
+        }
+    );
+
+    return response.data.data.Page.media;
+};
