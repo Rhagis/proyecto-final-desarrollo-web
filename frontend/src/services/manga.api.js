@@ -52,3 +52,31 @@ export const getMangaByGenre = async (genre) => {
 
     return response.data.data.Page.media;
 };
+
+export const getMangaPage = async ({
+    page = 1,
+    perPage = 25,
+    sort = "POPULARITY_DESC",
+    status,
+    genre
+} = {}) => {
+    const response = await axios.get(
+        "http://localhost:3000/mangas",
+        {
+            params: { page, perPage, sort, status, genre }
+        }
+    );
+    const mangaPage = response.data?.data?.Page;
+
+    if (
+        !Array.isArray(mangaPage?.media) ||
+        typeof mangaPage.pageInfo?.hasNextPage !== "boolean"
+    ) {
+        throw new Error("La respuesta de manga no contiene información de paginación.");
+    }
+
+    return {
+        items: mangaPage.media,
+        hasNextPage: mangaPage.pageInfo.hasNextPage,
+    };
+};

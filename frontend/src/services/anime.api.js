@@ -57,3 +57,30 @@ export const getAnimeByGenre = async (genre) => {
 
     return response.data.data.Page.media;
 }
+
+export const getAnimePage = async ({
+    page = 1,
+    perPage = 25,
+    sort = "POPULARITY_DESC",
+    genre
+} = {}) => {
+    const response = await axios.get(
+        "http://localhost:3000/anime",
+        {
+            params: { page, perPage, sort, genre }
+        }
+    );
+    const animePage = response.data?.data?.Page;
+
+    if (
+        !Array.isArray(animePage?.media) ||
+        typeof animePage.pageInfo?.hasNextPage !== "boolean"
+    ) {
+        throw new Error("La respuesta de anime no contiene información de paginación.");
+    }
+
+    return {
+        items: animePage.media,
+        hasNextPage: animePage.pageInfo.hasNextPage,
+    };
+};

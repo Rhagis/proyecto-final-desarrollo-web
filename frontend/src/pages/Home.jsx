@@ -83,7 +83,7 @@ function Home() {
         {/*segunda fila, animes mejor puntuados*/}
         <div className={styles.linea}>
           <p className={styles.titulo}>Animes mejor puntuados</p>
-          <Link className={styles.verTodo} to="/anime">
+          <Link className={styles.verTodo} to="/anime/categoria/mejor-puntuados">
             Ver todo
           </Link>
         </div>
@@ -92,7 +92,7 @@ function Home() {
         {/*tercera fila, mangas en publicacion*/}
         <div className={styles.linea}>
           <p className={styles.titulo}>Mangas actualmete en publicación</p>
-          <Link className={styles.verTodo} to="/manga">
+          <Link className={styles.verTodo} to="/manga/categoria/en-publicacion">
             Ver todo
           </Link>
         </div>
@@ -104,7 +104,7 @@ function Home() {
         {/*cuarta fila, mangas mejor puntuados*/}
         <div className={styles.linea}>
           <p className={styles.titulo}>Mangas mejor puntuados</p>
-          <Link className={styles.verTodo} to="/manga">
+          <Link className={styles.verTodo} to="/manga/categoria/mejor-puntuados">
             Ver todo
           </Link>
         </div>

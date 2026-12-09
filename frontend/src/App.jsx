@@ -13,6 +13,7 @@ import MangaDetail from "./pages/MangaDetail";
 import BrowseAnime from "./pages/BrowseAnime";
 import CurrentSeasonAnime from "./pages/CurrentSeasonAnime";
 import BrowseManga from "./pages/BrowseManga";
+import CategoryResults from "./pages/CategoryResults";
 import Viendo from "./pages/Listas/Viendo";
 import ParaVer from "./pages/Listas/ParaVer";
 import Completas from "./pages/Listas/Completas";
@@ -115,8 +116,16 @@ function App() {
                 path="/anime/temporada-actual"
                 element={<CurrentSeasonAnime />}
               />
+              <Route
+                path="/anime/categoria/:categoria"
+                element={<CategoryResults tipoContenido="anime" />}
+              />
               <Route path="/anime/:id" element={<AnimeDetail />} />
               <Route path="/manga" element={<BrowseManga />} />
+              <Route
+                path="/manga/categoria/:categoria"
+                element={<CategoryResults tipoContenido="manga" />}
+              />
               <Route path="/manga/:id" element={<MangaDetail />} />
               <Route
                 path="/login"

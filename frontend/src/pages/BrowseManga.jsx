@@ -1,26 +1,9 @@
 import { useEffect, useState } from "react";
 import MiniCard from "../components/layout/MiniCard";
 import styles from "./Home.module.css";
-import {
-  getMangaByGenre,
-  getMangasEnPublicacion,
-  getMangasMejorPuntuados,
-} from "../services/manga.api";
-
-//array de objetos con los generos que quiero mostrar, basicamente uso los 
-//como en aniList,  y los vinculo como apareceran en la pagina en español
-const genres = [
-  { genre: "Fantasy", title: "Mangas de Fantasía" },
-  { genre: "Action", title: "Mangas de Acción" },
-  { genre: "Comedy", title: "Mangas de Comedia" },
-  { genre: "Sci-Fi", title: "Mangas de Sci-Fi" },
-  { genre: "Drama", title: "Mangas de Drama" },
-  { genre: "Adventure", title: "Mangas de Aventura" },
-  { genre: "Mystery", title: "Mangas de Misterio" },
-  { genre: "Sports", title: "Mangas de Deportes" },
-  { genre: "Romance", title: "Mangas de Romance" },
-  { genre: "Slice of Life", title: "Mangas de Slice of Life" },
-];
+import { Link } from "react-router-dom";
+import { mangaCategories } from "../catalogCategories";
+import { getMangaPage } from "../services/manga.api";
 
 function BrowseManga() {
   //almaceno los mangas separados por seccion
@@ -41,18 +24,17 @@ function BrowseManga() {
       }
     };
     
-    cargarSeccion(
-      "publishing",
-      "Mangas actualmente en publicación",
-      getMangasEnPublicacion
-    );
-    cargarSeccion(
-      "topRated",
-      "Mangas mejor puntuados",
-      getMangasMejorPuntuados
-    );
-    genres.forEach(({ genre, title }) => {
-      cargarSeccion(genre, title, () => getMangaByGenre(genre));
+    mangaCategories.forEach((category) => {
+      cargarSeccion(category.slug, category.title, async () => {
+        const page = await getMangaPage({
+          page: 1,
+          perPage: 5,
+          sort: category.sort,
+          status: category.status,
+          genre: category.genre,
+        });
+        return page.items;
+      });
     });
 
     return () => {
@@ -61,18 +43,21 @@ function BrowseManga() {
   }, []);
 
   //esto contiene las 2 primeras secciones y con map(), incorpora todos los generos
-  const secciones = [
-    { key: "publishing", title: "Mangas actualmente en publicación" },
-    { key: "topRated", title: "Mangas mejor puntuados" },
-    ...genres.map(({ genre, title }) => ({ key: genre, title })),
-  ];
+  const secciones = mangaCategories.map(({ slug, title }) => ({
+    key: slug,
+    title,
+    to: `/manga/categoria/${slug}`,
+  }));
 
   return (
     <main className={styles.main}>
-      {secciones.map(({ key, title }) => (
+      {secciones.map(({ key, title, to }) => (
         <section key={key}>
           <div className={styles.linea}>
             <p className={styles.titulo}>{title}</p>
+            <Link className={styles.verTodo} to={to}>
+              Ver todo
+            </Link>
           </div>
           <MiniCard animes={mangaPorSeccion[key] ?? []} tipoContenido="manga" />
         </section>

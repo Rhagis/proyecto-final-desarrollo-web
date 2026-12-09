@@ -1,0 +1,52 @@
+.page {
+  width: 100%;
+}
+
+.header {
+  margin-bottom: 1rem;
+}
+
+.backLink {
+  display: inline-block;
+  margin: 0.75rem 0;
+  color: white;
+}
+
+.title {
+  color: white;
+}
+
+.status,
+.error {
+  padding: 1rem 0;
+}
+
+.error {
+  color: #ffb4b4;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.pageButton {
+  padding: 0.65rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.5rem;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.pageButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.pageNumber {
+  color: var(--color-text);
+}

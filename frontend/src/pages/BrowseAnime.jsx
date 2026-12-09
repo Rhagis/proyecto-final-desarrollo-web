@@ -1,24 +1,9 @@
 import { useEffect, useState } from "react";
 import MiniCard from "../components/layout/MiniCard";
 import styles from "./Home.module.css";
-import {
-  getAnimeByGenre,
-  getCurrentSeason,
-  getTopRatedAnime,
-} from "../services/anime.api";
-
-const genres = [
-  { genre: "Fantasy", title: "Animes de Fantasia" },
-  { genre: "Action", title: "Animes de Acción" },
-  { genre: "Comedy", title: "Animes de Comedia" },
-  { genre: "Sci-Fi", title: "Animes de Sci-Fi" },
-  { genre: "Drama", title: "Animes de Drama" },
-  { genre: "Adventure", title: "Animes de Aventura" },
-  { genre: "Mystery", title: "Animes de Misterio" },
-  { genre: "Sports", title: "Animes de Deportes" },
-  { genre: "Romance", title: "Animes de Romance" },
-  { genre: "Slice of Life", title: "Animes de Slice of Life" },
-];
+import { Link } from "react-router-dom";
+import { animeCategories } from "../catalogCategories";
+import { getAnimePage, getCurrentSeason } from "../services/anime.api";
 
 function BrowseAnime() {
   const [animePorSeccion, setAnimePorSeccion] = useState({});
@@ -38,9 +23,16 @@ function BrowseAnime() {
     };
 
     cargarSeccion("season", "Temporada actual de anime", getCurrentSeason);
-    cargarSeccion("topRated", "Animes mejor puntuados", getTopRatedAnime);
-    genres.forEach(({ genre, title }) => {
-      cargarSeccion(genre, title, () => getAnimeByGenre(genre));
+    animeCategories.forEach((category) => {
+      cargarSeccion(category.slug, category.title, async () => {
+        const page = await getAnimePage({
+          page: 1,
+          perPage: 5,
+          sort: category.sort,
+          genre: category.genre,
+        });
+        return page.items;
+      });
     });
 
     return () => {
@@ -49,17 +41,27 @@ function BrowseAnime() {
   }, []);
 
   const secciones = [
-    { key: "season", title: "Temporada actual de anime" },
-    { key: "topRated", title: "Animes mejor puntuados" },
-    ...genres.map(({ genre, title }) => ({ key: genre, title })),
+    {
+      key: "season",
+      title: "Temporada actual de anime",
+      to: "/anime/temporada-actual",
+    },
+    ...animeCategories.map(({ slug, title }) => ({
+      key: slug,
+      title,
+      to: `/anime/categoria/${slug}`,
+    })),
   ];
 
   return (
     <main className={styles.main}>
-      {secciones.map(({ key, title }) => (
+      {secciones.map(({ key, title, to }) => (
         <section key={key}>
           <div className={styles.linea}>
             <p className={styles.titulo}>{title}</p>
+            <Link className={styles.verTodo} to={to}>
+              Ver todo
+            </Link>
           </div>
           <MiniCard animes={animePorSeccion[key] ?? []} />
         </section>

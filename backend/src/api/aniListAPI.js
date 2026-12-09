@@ -88,6 +88,9 @@ try {
     const query = `
     query ($page: Int, $perPage: Int, $sort: [MediaSort], $genre: String, $excludedGenres: [String]) {
         Page(page: $page, perPage: $perPage) {
+            pageInfo {
+                hasNextPage
+            }
             media(type: ANIME, sort: $sort, genre: $genre, genre_not_in: $excludedGenres) {
                 id
                 title {
@@ -311,6 +314,9 @@ const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status 
         const query = `
         query ($page: Int, $perPage: Int, $sort: [MediaSort], $excludedGenres: [String], $genre: String${statusVariable}) {
             Page(page: $page, perPage: $perPage) {
+                pageInfo {
+                    hasNextPage
+                }
                 media(
                     type: MANGA
                     sort: $sort
