@@ -75,12 +75,12 @@ const currentSeason = () => {
     };
 };
 
-const getAnimeList = async (page = 1, perPage = 10) => {
+const getAnimeList = async (page = 1, perPage = 10, sort = null) => {
 try {
     const query = `
-    query ($page: Int, $perPage: Int) {
+    query ($page: Int, $perPage: Int, $sort: [MediaSort]) {
         Page(page: $page, perPage: $perPage) {
-            media(type: ANIME) {
+            media(type: ANIME, sort: $sort) {
                 id
                 title {
                     romaji
@@ -100,7 +100,8 @@ try {
 
     const variables = {
         page: Number(page),
-        perPage: Number(perPage)
+        perPage: Number(perPage),
+        sort: sort ? [sort] : null
     };
 
     const response = await axios.post(BASE_URL, {

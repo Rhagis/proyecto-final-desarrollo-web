@@ -4,13 +4,14 @@ import MiniCard from "../components/layout/MiniCard";
 import { Link } from "react-router-dom";
 import styles from "./Home.module.css";
 
-import { getCurrentSeason } from "../services/anime.api";
+import { getCurrentSeason, getTopRatedAnime } from "../services/anime.api";
 import { getMangasEnPublicacion, getMangasMejorPuntuados } from "../services/manga.api";
 
 function Home() {
 
   //estados para almacenar los animes de cada categoria
   const [animestemporada, setAnimesTemporada] = useState([]);
+  const [animesMejorPuntuados, setAnimesMejorPuntuados] = useState([]);
   //para guardar mangas en publicacion
   const [mangasEnPublicacion, setMangasEnPublicacion] = useState([]);
   //para guardar los mangas mejor puntuados
@@ -24,6 +25,15 @@ function Home() {
         setAnimesTemporada(datos);
       } catch (error) {
         console.error("Error al cargar los animes:", error);
+      }
+    };
+
+    const cargarAnimesMejorPuntuados = async () => {
+      try {
+        const datos = await getTopRatedAnime();
+        setAnimesMejorPuntuados(datos);
+      } catch (error) {
+        console.error("Error al cargar los animes mejor puntuados:", error);
       }
     };
 
@@ -48,6 +58,7 @@ function Home() {
     };
 
     cargarAnimes();
+    cargarAnimesMejorPuntuados();
     cargarMangas();
     cargarMangasMejorPuntuados();
   }, []);
@@ -69,7 +80,16 @@ function Home() {
         </div>
         <MiniCard animes={animestemporada} />
 
-        {/*segunda fila, mangas en publicacion*/}
+        {/*segunda fila, animes mejor puntuados*/}
+        <div className={styles.linea}>
+          <p className={styles.titulo}>Animes mejor puntuados</p>
+          <Link className={styles.verTodo} to="/anime">
+            Ver todo
+          </Link>
+        </div>
+        <MiniCard animes={animesMejorPuntuados} />
+
+        {/*tercera fila, mangas en publicacion*/}
         <div className={styles.linea}>
           <p className={styles.titulo}>Mangas actualmete en publicación</p>
           <Link className={styles.verTodo} to="/manga">
@@ -81,7 +101,7 @@ function Home() {
           tipoContenido="manga"
         />
 
-        {/*tercera fila, mangas mejor puntuados*/}
+        {/*cuarta fila, mangas mejor puntuados*/}
         <div className={styles.linea}>
           <p className={styles.titulo}>Mangas mejor puntuados</p>
           <Link className={styles.verTodo} to="/manga">
