@@ -497,7 +497,421 @@ const getTopMangaList = async (page = 1, perPage = 5) => {
     }
 };
 
+const getAnimeCatalog = async () => {
+    try {
+        const { season, year } = currentSeason();
+        const query = `
+            query ($season: MediaSeason, $year: Int, $excludedGenres: [String]) {
+                fantasy: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Fantasy"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+
+                action: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Action"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                sciFi: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Sci-Fi"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                mystery: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Mystery"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                drama: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Drama"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                sports: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Sports"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                currentSeason: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        season: $season
+                        seasonYear: $year
+                        sort: POPULARITY_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                
+
+                topRated: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        sort: SCORE_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                trending: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        sort: TRENDING_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                
+                romance: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Romance"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                comedy: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Comedy"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                horror: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Horror"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                adventure: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Adventure"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                sliceOfLife: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Slice of Life"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+                thriller: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        genre: "Thriller"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+            }
+
+            fragment AnimeCard on Media {
+                id
+                title {
+                    romaji,
+                    english
+                }
+                coverImage {
+                    large
+                }
+                averageScore
+                genres
+                episodes
+            }
+        `;
+
+        const variables = {
+            season,
+            year,
+            excludedGenres: EXCLUDED_GENRES
+        };
+        const response = await axios.post(BASE_URL, {
+            query,
+            variables
+        });
+
+        const aliasMap = {
+    currentSeason: "season",
+    topRated: "mejor-puntuados",
+    sciFi: "sci-fi",
+    sliceOfLife: "slice-of-life"
+};
+
+return Object.fromEntries(
+    Object.entries(response.data.data).map(([key, value]) => [
+        aliasMap[key] ?? key,
+        value.media
+    ])
+);
+
+    } catch (error) {
+        console.error("Error fetching anime catalog:", error);
+        throw error;
+    }
+};
+
+const getMangaCatalog = async () => {
+    try {
+        const query = `
+            query ($excludedGenres: [String]) {
+                fantasy: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Fantasy"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+
+                action: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Action"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                sciFi: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Sci-Fi"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                mystery: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Mystery"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                drama: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Drama"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                sports: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Sports"
+                        genre_not_in: $excludedGenres
+                        sort: POPULARITY_DESC
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+
+                topRated: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        sort: SCORE_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                trending: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        sort: TRENDING_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                releasing: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        sort: POPULARITY_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                romance: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Romance"
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                comedy: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Comedy"
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                horror: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Horror"
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                adventure: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Adventure"
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                sliceOfLife: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Slice of Life"
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...MangaCard
+                    }
+                }
+                thriller: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        genre: "Thriller"
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                        sort: POPULARITY_DESC
+                    ) {
+                        ...MangaCard
+                    }
+                }
+            }
+
+            fragment MangaCard on Media {
+                id
+                title {
+                    romaji
+                    english
+                }
+                coverImage {
+                    large
+                }
+                averageScore
+                genres
+                chapters
+                volumes
+            }
+        `;
+
+        const variables = {
+            excludedGenres: EXCLUDED_GENRES
+        };
+        const response = await axios.post(BASE_URL, {
+            query,
+            variables
+        });
+
+        const aliasMap = {
+    topRated: "mejor-puntuados",
+    sciFi: "sci-fi",
+    sliceOfLife: "slice-of-life",
+    releasing: "en-publicacion"
+};
+
+return Object.fromEntries(
+    Object.entries(response.data.data).map(([key, value]) => [
+        aliasMap[key] ?? key,
+        value.media
+    ])
+);
+
+    } catch (error) {
+        console.error("Error fetching manga catalog:", error);
+        throw error;
+    }
+};
 
 
-
-export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById, getTopMangaList };
+export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById, getTopMangaList, getAnimeCatalog, getMangaCatalog };

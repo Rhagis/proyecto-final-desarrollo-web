@@ -1,4 +1,4 @@
-import { getAnimeList, getAnimeById, getAnimeBanner, getAnimeCurrentSeason } from '../api/aniListAPI.js';
+import { getAnimeList, getAnimeById, getAnimeBanner, getAnimeCurrentSeason, getAnimeCatalog } from '../api/aniListAPI.js';
 
 const obtenerAnimes = async (req, res) => {
     try {
@@ -64,4 +64,17 @@ const obtenerAnimeTemporadaActual = async (req, res) => {
     }
 };
 
-export { obtenerAnimes, obtenerAnimePorId, obtenerAnimeBanner, obtenerAnimeTemporadaActual };
+const obtenerAnimeCatalogo = async (req, res) => {
+    try {
+        const catalog = await getAnimeCatalog();
+        if (!catalog) {
+            return res.status(404).json({ error: 'No anime catalog found' });
+        }
+        res.status(200).json(catalog);
+    } catch (error) {
+        console.error('Error fetching anime catalog:', error);
+        res.status(500).json({ error: 'An error occurred while fetching the anime catalog.' });
+    }
+};
+
+export { obtenerAnimes, obtenerAnimePorId, obtenerAnimeBanner, obtenerAnimeTemporadaActual, obtenerAnimeCatalogo };

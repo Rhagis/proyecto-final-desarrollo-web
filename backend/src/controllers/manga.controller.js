@@ -1,5 +1,17 @@
-import { getMangaList, getMangaById, getTopMangaList } from '../api/aniListAPI.js';
 
+import { getMangaList, getMangaById, getTopMangaList, getMangaCatalog } from '../api/aniListAPI.js';
+const obtenerMangaCatalogo = async (req, res) => {
+    try {
+        const catalog = await getMangaCatalog();
+        if (!catalog) {
+            return res.status(404).json({ message: 'No manga catalog found' });
+        }
+        res.status(200).json(catalog);
+    } catch (error) {
+        console.error('Error fetching manga catalog:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
 const obtenerMangas = async (req, res) => {
     const page = Number(req.query.page) || 1;
     const perPage = Number(req.query.perPage) || 50;
@@ -47,4 +59,4 @@ const obtenerMangaPorId = async (req, res) => {
     }
 };
 
-export { obtenerMangas, obtenerMangaPorId, obtenerMangasMejorPuntuados };
+export { obtenerMangas, obtenerMangaPorId, obtenerMangasMejorPuntuados, obtenerMangaCatalogo };

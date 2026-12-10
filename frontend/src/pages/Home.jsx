@@ -7,6 +7,8 @@ import styles from "./Home.module.css";
 import { getCurrentSeason, getTopRatedAnime } from "../services/anime.api";
 import { getMangasEnPublicacion, getMangasMejorPuntuados } from "../services/manga.api";
 
+import axios from "axios";
+
 function Home() {
 
   //estados para almacenar los animes de cada categoria
@@ -16,9 +18,29 @@ function Home() {
   const [mangasEnPublicacion, setMangasEnPublicacion] = useState([]);
   //para guardar los mangas mejor puntuados
   const [mangasMejorPuntuados, setMangasMejorPuntuados] = useState([]);
+  const [listaAnimes, setListaAnimes] = useState([]);
 
   useEffect(() => {
     //obtengo los animes de temporada
+    const prueba = async () => {
+          try {
+           const response = await axios.get(
+        "http://localhost:3000/anime",
+        {
+            params: {
+                page: 1,
+                perPage: 10,
+                sort: "SCORE_DESC"
+            }
+        }
+      );
+      setListaAnimes(response.data.data.Page.media);
+      console.log(response.data.data.Page.media);
+      } catch (error) {
+        console.error("Error al cargar los animes:", error);
+      }
+    };
+
     const cargarAnimes = async () => {
       try {
         const datos = await getCurrentSeason();
@@ -57,10 +79,11 @@ function Home() {
       }
     };
 
-    cargarAnimes();
+    /*cargarAnimes();
     cargarAnimesMejorPuntuados();
     cargarMangas();
-    cargarMangasMejorPuntuados();
+    cargarMangasMejorPuntuados();*/
+    prueba();
   }, []);
 
 
