@@ -30,7 +30,7 @@ function CardsManga({ datos = [], onEditar}) {
                                     -
                                 </button>
                                 <span>
-                                    {manga.capitulosLeidos ?? 0} / {manga.capitulosTotales ?? "?"}
+                                    {manga.episodes ?? manga.capitulosLeidos ?? 0} / {manga.capitulosTotales ?? "?"}
                                 </span>
                                 <button className={styles.progressButton} type="button" aria-label="Aumentar capítulos leídos">
                                     +
@@ -45,7 +45,7 @@ function CardsManga({ datos = [], onEditar}) {
                                     -
                                 </button>
                                 <span>
-                                    {manga.volumenesLeidos ?? 0} / {manga.volumenesTotales ?? "?"}
+                                    {manga.volumes ?? manga.volumenesLeidos ?? 0} / {manga.volumenesTotales ?? "?"}
                                 </span>
                                 <button className={styles.progressButton} type="button" aria-label="Aumentar volúmenes leídos">
                                     +

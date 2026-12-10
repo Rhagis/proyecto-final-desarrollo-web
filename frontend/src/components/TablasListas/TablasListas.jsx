@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useState, useEffect } from "react";
 import EditarObraModal from "./EditarObraModal";
 import TablaAnime from "./TablaAnime";
@@ -12,7 +13,12 @@ import {
   removeAnimeFromList,
   moveMangaToList,
   removeMangaFromList,
+  updateAnimeProgress,
+  updateMangaEpisodes,
+  updateMangaVolumes,
 } from "../../services/lists.api";
+import ConfirmarCompletadoModal from "./ConfirmarCompletadoModal";
+import { tieneGeneroBloqueado } from "../../utils/tieneGeneroBloqueado";
 
 function TablasListas({
   titulo,
@@ -42,10 +48,12 @@ function TablasListas({
   const [datosLocales, setDatosLocales] = useState([]);
   //controlo la carga de las listas desde el backend
   const [cargandoLista, setCargandoLista] = useState(false);
+  //guarda la serie que alcanzo el progreso maximo y espera confirmacion
+  const [obraPendienteCompletar, setObraPendienteCompletar] = useState(null);
 
 
   //actualizo el progreso de una serie en el estado local
-  const manejarCambioProgreso = (obra, campo, cambio) => {
+  const manejarCambioProgreso = async (obra, campo, cambio) => {
     //vemos si estamos con anime o manga
     const campoId = tipoContenido === "anime" ? "animeid" : "mangaid";
 
@@ -56,94 +64,175 @@ function TablasListas({
       volumes: "volumenesTotales",
     }[campo];
 
+    //guardo el progreso por alguna falla
+    const progresoAnterior = Number(obra[campo]) || 0;
+
+    //calculo el nuevo progreso
+    let nuevoProgreso = Math.max(0, progresoAnterior + cambio);
+
+    //obtengo el total solo si esta disponible
+    const valorTotal = obra[campoTotal];
+    const total = valorTotal == null ? null : Number(valorTotal);
+
+    //si conozco un total valido, evito que el progreso lo supere
+    if (Number.isFinite(total) && total > 0) {
+      nuevoProgreso = Math.min(nuevoProgreso, total);
+    }
+
+    //si el valor no cambia, no actualizo el servidor
+    if (nuevoProgreso === progresoAnterior) {
+      return;
+    }
+
+    //actualizo el progreso en pantalla
     setDatosLocales((datosAnteriores) =>
-      datosAnteriores.map((obraActual) => {
-        //solo modificamos la serie seleccionada
-        if (obraActual[campoId] !== obra[campoId]) {
-          return obraActual
-        }
-
-        //calculo el nuevo progreso, sin permitir valores negativos
-        let nuevoProgreso = Math.max(
-          0,
-          (Number(obraActual[campo]) || 0) + cambio
-        );
-
-        //si conozco el total evito superarlo
-        const total = Number(obraActual[campoTotal]);
-
-        if (Number.isFinite(total) && total >= 0) {
-          nuevoProgreso = Math.min(nuevoProgreso, total)
-        }
-
-        return {
-          ...obraActual,
-          [campo]: nuevoProgreso,
-        };
-      })
+      datosAnteriores.map((obraActual) =>
+        obraActual[campoId] === obra[campoId]
+          ? {...obraActual, [campo]: nuevoProgreso }
+          : obraActual
+      )
     );
+
+    //guardo el progreso en el servidor
+    try {
+      setErrorOperacion("");
+
+      //envio el progreso al endpoind que corresponde
+      if (tipoContenido === "anime") {
+        await updateAnimeProgress(obra, nuevoProgreso);
+      } else if (campo === "episodes") {
+        await updateMangaEpisodes(obra, nuevoProgreso);
+      } else if (campo === "volumes") {
+        await updateMangaVolumes(obra, nuevoProgreso);
+      }
+    } catch (error) {
+      //si falla la peticion, restauro el progreso anterior
+      setDatosLocales((datosAnteriores) =>
+        datosAnteriores.map((obraActual) =>
+          obraActual[campoId] === obra[campoId]
+            ? { ...obraActual, [campo]: progresoAnterior }
+            : obraActual
+        )
+      );
+
+      //informo el error
+      setErrorOperacion(
+        error.message || "No se pudo actualizar el progreso."
+      );
+
+      return
+    }
+
+    //verifico si la serie alcanzo el total
+    const animeCompletado =
+      tipoContenido === "anime" &&
+      campo === "episodes" &&
+      total !== null &&
+      Number.isFinite(total) &&
+      total > 0 &&
+      nuevoProgreso >= total;
+
+    const mangaCompletado =
+      tipoContenido === "manga" &&
+      campo === "volumes" &&
+      total !== null &&
+      Number.isFinite(total) &&
+      total > 0 &&
+      nuevoProgreso >= total;
+
+    //si no se completo o estoy en la lista completado, termino
+    if (
+      (!animeCompletado && !mangaCompletado) ||
+      listaActualContenido === "completado"
+    ) {
+      return;
+    }
+
+    //preparo los datos de la serie que se movera a completado
+    let obraParaCompletar;
+
+    if (animeCompletado) {
+      //conservo el progreso final
+      obraParaCompletar = {
+        ...obra,
+        episodes: nuevoProgreso,
+      };
+    } else {
+      //si conozco el total de cap, actualizao tambien ese progreso
+      const capitulosTotales = obra.capitulosTotales;
+
+      const capitulosFinales =
+        capitulosTotales != null &&
+        Number.isFinite(Number(capitulosTotales)) &&
+        Number(capitulosTotales) > 0
+          ? Number(capitulosTotales)
+          :Number(obra.episodes ?? obra.capitulosLeidos ?? 0);
+      
+      //conservo los capitulos y volumenes finales
+      obraParaCompletar = {
+        ...obra,
+        episodes: capitulosFinales,
+        volumes: nuevoProgreso,
+      };
+    }
+
+    //guardo la obra para mostar el modal de confirmacion
+    setObraPendienteCompletar({
+      obra: obraParaCompletar,
+      tipoContenido,
+    });
   };
+
+  //confirmo el movimiento de la serie a la lista de completado
+  const manejarConfirmarCompletado = async () => {
+    //verifico que existe una serie pendiente
+    if (!obraPendienteCompletar) return;
+
+    try {
+      setProcesando(true);
+      setErrorOperacion("");
+
+      const { obra, tipoContenido } = obraPendienteCompletar;
+
+      //muevo la serie a la lista correspondiente
+      if (tipoContenido === "anime") {
+        await moveAnimeToList(obra, "completado");
+      } else {
+        await moveMangaToList(obra, "completado");
+      }
+
+      //busco el campo que tiene el id de la serie
+      const campoId = tipoContenido === "anime" ? "animeid" : "mangaid";
+
+      //quito la serie de la lista
+      setDatosLocales((obrasActuales) =>
+        obrasActuales.filter(
+          (obraActual) => obraActual[campoId] !== obra[campoId]
+        )
+      );
+
+      //cierro el modal
+      setObraPendienteCompletar(null);
+    } catch (error) {
+      setErrorOperacion(
+        `No se pudo mover la obra a Completado: ${error.message}`
+      );
+    } finally {
+      setProcesando(false);
+    }
+  };
+
+  //cancelo el movimiento y mantenggo el progreso
+  const manejarCancelarCompletado = () => {
+    setObraPendienteCompletar(null);
+  }
 
   //obtengo la lista correspondiente al tipo de contenido
   const listaActualContenido =
     typeof listaActual === "object"
       ? listaActual[tipoContenido]
       : listaActual;
-/*
-  //obtengo el nombre del array correspondiente a cada lista
-  const obtenerNombreLista = (tipo, lista) => {
-    const listas = {
-      anime: {
-        completado: "animeCompletado",
-        enProgreso: "animeEnProgreso",
-        planToWatch: "animePlanToWatch",
-        dropped: "animeDropped",
-      },
-      manga: {
-        completado: "mangaCompletado",
-        enProgreso: "mangaEnProgreso",
-        planToRead: "mangaPlanToRead",
-        dropped: "mangaDropped",
-      },
-    };
 
-    return listas[tipo]?.[lista];
-  };
-*/
-/*
-  //cargo las series correspondientes al tipo y lista elegido
-  const cargarLista = async () => {
-    try {
-      setCargandoLista(true);
-      setErrorCarga("");
-
-      //consulto el back segun tipo de contenido
-      const respuesta = 
-        tipoContenido === "anime"
-          ? await getAnimeList()
-          : await getMangaList();
-
-      //obtengo el nombre del array que necesito
-      const nombreLista = obtenerNombreLista(
-        tipoContenido,
-        listaActualContenido
-      );
-
-      //guardo las obras encontradas o un array vacio
-      setDatosLocales(respuesta?.[nombreLista] ?? []);
-    } catch (error) {
-      setErrorCarga(error.message);
-      setDatosLocales([]);
-    } finally {
-      setCargandoLista(false);
-    }
-  };
-
-  //cargo nuevamente cuando cambia el tipo o la lista elegida
-  useEffect(() => {
-    cargarLista();
-  }, [tipoContenido, listaActualContenido]);
-*/
 
   //cargo la lista al cambiar el tipo de contenido o la liste elegida
   useEffect(() => {
@@ -180,9 +269,58 @@ function TablasListas({
         const nombreLista = listas[tipoContenido]?.[listaActualContenido];
 
         //gusrdo las obras encontradas o un array vacio
+        //if (!cancelado) {
+        //  setDatosLocales(respuesta?.[nombreLista] ?? []);
+        //}
+
+        //obtengo las series guardadas en las listas seleccionadas
+        const obras = respuesta?.[nombreLista] ?? [];
+
+        //consulto los detalles de cada serie para recuperar los totales
+        const obrasConTotales = (await Promise.all(
+          obras.map(async (obra) => {
+            try {
+              //consulto el detalle segun el tipo de contenido
+              const url =
+                tipoContenido === "anime"
+                  ? `http://localhost:3000/anime/${obra.animeid}`
+                  : `http://localhost:3000/mangas/${obra.mangaid}`;
+              
+              const response = await axios.get(url);
+
+              //extraigo los datos de AniList
+              const detalle = response.data?.data?.Media;
+
+              //si no se encuentra el detalle
+              if (!detalle) return obra;
+              if (tieneGeneroBloqueado(detalle.genres)) return null;
+
+              //agrego los totales sin modificar los datos originales
+              if (tipoContenido === "anime") {
+                return {
+                  ...obra,
+                  episodiosTotales: detalle.episodes ?? null,
+                };
+              }
+
+              return {
+                ...obra,
+                capitulosTotales: detalle.chapters ?? null,
+                volumenesTotales: detalle.volumes ?? null,
+              };
+            } catch (error) {
+              //si falla la consulta de una serie, conservo esa serie
+              console.error("No se pudieron recuperar los totales:", error);
+              return obra;
+            }
+          })
+        )).filter(Boolean);
+
+        //solo actualizo si la consulta sigue vigente
         if (!cancelado) {
-          setDatosLocales(respuesta?.[nombreLista] ?? []);
+          setDatosLocales(obrasConTotales);
         }
+
       } catch (error) {
         if (!cancelado) {
           setErrorCarga(error.message);
@@ -471,7 +609,16 @@ function TablasListas({
           onEliminar={manejarEliminar}
           procesando={procesando}
         />
+
+        
       )}
+      <ConfirmarCompletadoModal 
+        obra={obraPendienteCompletar?.obra}
+        tipoContenido={obraPendienteCompletar?.tipoContenido}
+        onConfirmar={manejarConfirmarCompletado}
+        onCancelar={manejarCancelarCompletado}
+        procesando={procesando}
+      />
     </section>
   );
 }

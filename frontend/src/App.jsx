@@ -9,11 +9,17 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Registro from "./pages/Register";
 import AnimeDetail from "./pages/AnimeDetail";
+import MangaDetail from "./pages/MangaDetail";
+import BrowseAnime from "./pages/BrowseAnime";
+import CurrentSeasonAnime from "./pages/CurrentSeasonAnime";
+import BrowseManga from "./pages/BrowseManga";
+import CategoryResults from "./pages/CategoryResults";
 import Viendo from "./pages/Listas/Viendo";
 import ParaVer from "./pages/Listas/ParaVer";
 import Completas from "./pages/Listas/Completas";
 import Abandonadas from "./pages/Listas/Abandonadas";
 import { getCurrentUser, logout } from "./services/auth.api";
+import { useNavigate } from "react-router-dom";
 
 function App() {
   const [modalType, setModalType] = useState(null);
@@ -21,6 +27,8 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
   const [authNotice, setAuthNotice] = useState("");
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
@@ -69,6 +77,7 @@ function App() {
     try {
       await logout();
       setUser(null);
+      navigate("/");
     } catch (error) {
       setAuthError(error.message || "No se pudo cerrar sesión.");
       console.error("Error al cerrar sesión:", error);
@@ -102,25 +111,22 @@ function App() {
                   </div>
                 }
               />
+              <Route path="/anime" element={<BrowseAnime />} />
               <Route
-                path="/anime"
-                element={
-                  <div className="section">
-                    <h1>Anime</h1>
-                    <p>Listado de anime.</p>
-                  </div>
-                }
+                path="/anime/temporada-actual"
+                element={<CurrentSeasonAnime />}
+              />
+              <Route
+                path="/anime/categoria/:categoria"
+                element={<CategoryResults tipoContenido="anime" />}
               />
               <Route path="/anime/:id" element={<AnimeDetail />} />
+              <Route path="/manga" element={<BrowseManga />} />
               <Route
-                path="/manga"
-                element={
-                  <div className="section">
-                    <h1>Manga</h1>
-                    <p>Listado de manga.</p>
-                  </div>
-                }
+                path="/manga/categoria/:categoria"
+                element={<CategoryResults tipoContenido="manga" />}
               />
+              <Route path="/manga/:id" element={<MangaDetail />} />
               <Route
                 path="/login"
                 element={<Login onSuccess={handleLoginSuccess} />}

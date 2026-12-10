@@ -2,6 +2,14 @@
 import axios from "axios";
 
 const BASE_URL = "https://graphql.anilist.co";
+const EXCLUDED_GENRES = [
+    "Hentai",
+    "Ecchi",
+    "Erotic",
+    "Erotica",
+    "Erotico",
+    "Eroticos"
+];
 
 const getNextSeason = () => {
             const fecha = new Date();
@@ -75,12 +83,15 @@ const currentSeason = () => {
     };
 };
 
-const getAnimeList = async (page = 1, perPage = 10) => {
+const getAnimeList = async (page = 1, perPage = 10, sort = null, genre = null) => {
 try {
     const query = `
-    query ($page: Int, $perPage: Int) {
+    query ($page: Int, $perPage: Int, $sort: [MediaSort], $genre: String, $excludedGenres: [String]) {
         Page(page: $page, perPage: $perPage) {
-            media(type: ANIME) {
+            pageInfo {
+                hasNextPage
+            }
+            media(type: ANIME, sort: $sort, genre: $genre, genre_not_in: $excludedGenres) {
                 id
                 title {
                     romaji
@@ -100,7 +111,10 @@ try {
 
     const variables = {
         page: Number(page),
-        perPage: Number(perPage)
+        perPage: Number(perPage),
+        sort: sort ? [sort] : null,
+        genre,
+        excludedGenres: EXCLUDED_GENRES
     };
 
     const response = await axios.post(BASE_URL, {
@@ -119,12 +133,13 @@ const getAnimeBanner = async (page = 1, perPage = 5) => {
     const { season, year } = getNextSeason();
     try {
         const query = `
-        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int) {
+        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int, $excludedGenres: [String]) {
             Page(page: $page, perPage: $perPage) {
                 media(type: ANIME
                         sort: POPULARITY_DESC
                         season: $season
                         seasonYear: $seasonYear
+                        genre_not_in: $excludedGenres
                         ) {
                     id
                     title {
@@ -150,7 +165,8 @@ const getAnimeBanner = async (page = 1, perPage = 5) => {
             page: Number(page),
             perPage: Number(perPage),
             season,
-            seasonYear: year
+            seasonYear: year,
+            excludedGenres: EXCLUDED_GENRES
         };
 
         const response = await axios.post(BASE_URL, {
@@ -168,12 +184,13 @@ const getAnimeCurrentSeason = async (page = 1, perPage = 50) => {
     const { season, year } = currentSeason();
     try {
         const query = `
-        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int) {
+        query ($page: Int, $perPage: Int,$season:MediaSeason, $seasonYear: Int, $excludedGenres: [String]) {
             Page(page: $page, perPage: $perPage) {
                 media(type: ANIME
                         sort: POPULARITY_DESC
                         season: $season
                         seasonYear: $seasonYear
+                        genre_not_in: $excludedGenres
                         ) {
                     id
                     title {
@@ -197,7 +214,8 @@ const getAnimeCurrentSeason = async (page = 1, perPage = 50) => {
             page: Number(page),
             perPage: Number(perPage),
             season,
-            seasonYear: year
+            seasonYear: year,
+            excludedGenres: EXCLUDED_GENRES
         };
 
         const response = await axios.post(BASE_URL, {
@@ -289,12 +307,24 @@ const getAnimeById = async (id) => {
         throw error;
     }
 };
-const getMangaList = async (page = 1, perPage = 10) => {
+const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status = null, genre = null) => {
     try {
+        const statusVariable = status ? ", $status: MediaStatus" : "";
+        const statusFilter = status ? "status: $status" : "";
         const query = `
-        query ($page: Int, $perPage: Int) {
+        query ($page: Int, $perPage: Int, $sort: [MediaSort], $excludedGenres: [String], $genre: String${statusVariable}) {
             Page(page: $page, perPage: $perPage) {
-                media(type: MANGA) {
+                pageInfo {
+                    hasNextPage
+                }
+                media(
+                    type: MANGA
+                    sort: $sort
+                    ${statusFilter}
+                    genre_not_in: $excludedGenres
+                    genre: $genre
+                    isAdult: false
+                ) {
                     id
                     title {
                         romaji
@@ -307,6 +337,7 @@ const getMangaList = async (page = 1, perPage = 10) => {
                     genres
                     averageScore
                     popularity
+                    status
                 }
             }
         }
@@ -314,20 +345,27 @@ const getMangaList = async (page = 1, perPage = 10) => {
 
         const variables = {
             page: Number(page),
-            perPage: Number(perPage)
+            perPage: Number(perPage),
+            sort: [sort],
+            excludedGenres: EXCLUDED_GENRES,
+            genre
         };
-
+        if (status) {
+            variables.status = status;
+        }
+               
         const response = await axios.post(BASE_URL, {
             query,
             variables
         });
-        console.log(response.data);
+ 
         return response.data;
     }
     catch(error){
-        console.error('Error fetching manga list:', error);
+        console.error('Error al obtener la lista de mangas:', error);
         throw error;
     }
+    
 };
 
 const getMangaById = async (id) => {
@@ -410,4 +448,56 @@ const getMangaById = async (id) => {
     }
 };
 
-export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById };
+
+// Obtiene los mangas mejor puntuados directamente desde AniList
+const getTopMangaList = async (page = 1, perPage = 5) => {
+    try {
+        const query = `
+        query ($page: Int, $perPage: Int, $excludedGenres: [String]) {
+            Page(page: $page, perPage: $perPage) {
+                media(
+                    type: MANGA
+                    sort: SCORE_DESC
+                    genre_not_in: $excludedGenres
+                    isAdult: false
+                ) {
+                    id
+                    title {
+                        romaji
+                        english
+                        native
+                    }
+                    coverImage {
+                        large
+                    }
+                    genres
+                    averageScore
+                    popularity
+                    status
+                }
+            }
+        }
+        `;
+
+        const variables = {
+            page: Number(page),
+            perPage: Number(perPage),
+            excludedGenres: EXCLUDED_GENRES
+        };
+
+        const response = await axios.post(BASE_URL, {
+            query,
+            variables
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error("Error al obtener los mangas mejor puntuados:", error);
+        throw error;
+    }
+};
+
+
+
+
+export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById, getTopMangaList };
