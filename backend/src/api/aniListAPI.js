@@ -229,7 +229,7 @@ const getAnimeCurrentSeason = async (page = 1, perPage = 50) => {
     }
 };
 
-const getAnimeById = async (id) => {
+const fetchAnimeById = async (id) => {
     try {
         const query = `
         query ($id: Int) {
@@ -301,6 +301,11 @@ const getAnimeById = async (id) => {
             query,
             variables
         });
+        console.log(
+    "Anime ID:", id,
+    "Peticiones restantes:",
+    response.headers["x-ratelimit-remaining"]
+);
         return response.data;
     } catch (error) {
         console.error('Error fetching anime by ID:', error);
@@ -368,7 +373,7 @@ const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status 
     
 };
 
-const getMangaById = async (id) => {
+const fetchMangaById = async (id) => {
     try {
         const query = `
         query ($id: Int) {
@@ -441,6 +446,11 @@ const getMangaById = async (id) => {
             query,
             variables
         });
+        console.log(
+    "Manga ID:", id,
+    "Peticiones restantes:",
+    response.headers["x-ratelimit-remaining"]
+);
         return response.data;
     } catch (error) {
         console.error('Error fetching manga by ID:', error);
@@ -497,7 +507,7 @@ const getTopMangaList = async (page = 1, perPage = 5) => {
     }
 };
 
-const getAnimeCatalog = async () => {
+const fetchAnimeCatalog = async () => {
     try {
         const { season, year } = currentSeason();
         const query = `
@@ -688,6 +698,10 @@ const getAnimeCatalog = async () => {
     sciFi: "sci-fi",
     sliceOfLife: "slice-of-life"
 };
+console.log(
+    "CATALOGO ANIME - Peticiones restantes:",
+    response.headers["x-ratelimit-remaining"]
+);
 
 return Object.fromEntries(
     Object.entries(response.data.data).map(([key, value]) => [
@@ -702,7 +716,7 @@ return Object.fromEntries(
     }
 };
 
-const getMangaCatalog = async () => {
+const fetchMangaCatalog = async () => {
     try {
         const query = `
             query ($excludedGenres: [String]) {
@@ -779,6 +793,7 @@ const getMangaCatalog = async () => {
                         type: MANGA
                         sort: SCORE_DESC
                         genre_not_in: $excludedGenres
+                        isAdult: false
                     ) {
                         ...MangaCard
                     }
@@ -788,6 +803,7 @@ const getMangaCatalog = async () => {
                         type: MANGA
                         sort: TRENDING_DESC
                         genre_not_in: $excludedGenres
+                        isAdult: false
                     ) {
                         ...MangaCard
                     }
@@ -797,6 +813,8 @@ const getMangaCatalog = async () => {
                         type: MANGA
                         sort: POPULARITY_DESC
                         genre_not_in: $excludedGenres
+                        status: RELEASING
+                        isAdult: false
                     ) {
                         ...MangaCard
                     }
@@ -913,5 +931,199 @@ return Object.fromEntries(
     }
 };
 
+const catalogCache = new Map();
+const pendingRequests = new Map();
 
-export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById, getTopMangaList, getAnimeCatalog, getMangaCatalog };
+const CACHE_TTL = 5 * 60 * 1000;
+
+const getCachedCatalog = async (key, fetchFunction) => {
+    const cached = catalogCache.get(key);
+
+    if (cached && Date.now() < cached.expiresAt) {
+        return cached.data;
+    }
+
+    if (pendingRequests.has(key)) {
+        return pendingRequests.get(key);
+    }
+
+    const request = Promise.resolve()
+        .then(fetchFunction)
+        .then(data => {
+            catalogCache.set(key, {
+                data,
+                expiresAt: Date.now() + CACHE_TTL
+            });
+
+            return data;
+        })
+        .finally(() => {
+            pendingRequests.delete(key);
+        });
+
+    pendingRequests.set(key, request);
+
+    return request;
+};
+const getAnimeCatalog = () => {
+    return getCachedCatalog("anime", fetchAnimeCatalog);
+};
+
+const getMangaCatalog = () => {
+    return getCachedCatalog("manga", fetchMangaCatalog);
+};
+
+const fetchHomeCatalog = async () => {
+    try {
+        const { season, year } = currentSeason();
+        const nextSeason = getNextSeason();
+
+        const query = `
+            query (
+                $season: MediaSeason,
+                $year: Int,
+                $nextSeason: MediaSeason,
+                $nextYear: Int,
+                $excludedGenres: [String]
+            ) {
+                animeSeason: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        season: $season
+                        seasonYear: $year
+                        sort: POPULARITY_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+
+                animeTopRated: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        sort: SCORE_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...AnimeCard
+                    }
+                }
+
+                mangaReleasing: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        status: RELEASING
+                        sort: POPULARITY_DESC
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+
+                mangaTopRated: Page(page: 1, perPage: 5) {
+                    media(
+                        type: MANGA
+                        sort: SCORE_DESC
+                        genre_not_in: $excludedGenres
+                        isAdult: false
+                    ) {
+                        ...MangaCard
+                    }
+                }
+
+                banner: Page(page: 1, perPage: 5) {
+                    media(
+                        type: ANIME
+                        season: $nextSeason
+                        seasonYear: $nextYear
+                        sort: POPULARITY_DESC
+                        genre_not_in: $excludedGenres
+                    ) {
+                        ...AnimeCard
+                        bannerImage
+                        season
+                        seasonYear
+                        description
+                    }
+                }
+            }
+
+            fragment AnimeCard on Media {
+                id
+                title {
+                    romaji
+                    english
+                    native
+                }
+                coverImage {
+                    large
+                }
+                averageScore
+                genres
+                episodes
+            }
+
+            fragment MangaCard on Media {
+                id
+                title {
+                    romaji
+                    english
+                    native
+                }
+                coverImage {
+                    large
+                }
+                averageScore
+                genres
+                chapters
+                volumes
+            }
+        `;
+
+        const variables = {
+            season,
+            year,
+            nextSeason: nextSeason.season,
+            nextYear: nextSeason.year,
+            excludedGenres: EXCLUDED_GENRES
+        };
+
+        const response = await axios.post(BASE_URL, {
+            query,
+            variables
+        });
+
+        return Object.fromEntries(
+            Object.entries(response.data.data).map(
+                ([key, value]) => [key, value.media]
+            )
+        );
+
+    } catch (error) {
+        console.error("Error fetching Home:", {
+            status: error.response?.status,
+            data: error.response?.data,
+            remaining: error.response?.headers["x-ratelimit-remaining"],
+            retryAfter: error.response?.headers["retry-after"]
+        });
+
+        throw error;
+    }
+};
+const getHomeCatalog = () => {
+    return getCachedCatalog("home", fetchHomeCatalog);
+};
+const getAnimeById = (id) => {
+    return getCachedCatalog(
+        `anime-${id}`,
+        () => fetchAnimeById(id)
+    );
+};
+const getMangaById = (id) => {
+    return getCachedCatalog(
+        `manga-${id}`,
+        () => fetchMangaById(id)
+    );
+};
+
+export { getAnimeList, getAnimeBanner, getAnimeCurrentSeason, getMangaList, getAnimeById, getMangaById, getTopMangaList, getAnimeCatalog, getMangaCatalog, fetchAnimeCatalog as fetchAnimeCatalog, fetchMangaCatalog as fetchMangaCatalog, getCachedCatalog, getHomeCatalog };

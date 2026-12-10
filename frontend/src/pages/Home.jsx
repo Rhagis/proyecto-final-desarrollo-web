@@ -3,9 +3,10 @@ import CarruselImagenes from "../components/layout/CarruselImagenes";
 import MiniCard from "../components/layout/MiniCard";
 import { Link } from "react-router-dom";
 import styles from "./Home.module.css";
-
+/*
 import { getCurrentSeason, getTopRatedAnime } from "../services/anime.api";
-import { getMangasEnPublicacion, getMangasMejorPuntuados } from "../services/manga.api";
+import { getMangasEnPublicacion, getMangasMejorPuntuados } from "../services/manga.api";*/
+import {getHomeCatalog} from "../services/home.api";
 
 import axios from "axios";
 
@@ -19,8 +20,9 @@ function Home() {
   //para guardar los mangas mejor puntuados
   const [mangasMejorPuntuados, setMangasMejorPuntuados] = useState([]);
   const [listaAnimes, setListaAnimes] = useState([]);
+  const [banner, setBanner] = useState([]);
 
-  useEffect(() => {
+  /*useEffect(() => {
     //obtengo los animes de temporada
     const prueba = async () => {
           try {
@@ -79,20 +81,44 @@ function Home() {
       }
     };
 
-    /*cargarAnimes();
+    cargarAnimes();
     cargarAnimesMejorPuntuados();
     cargarMangas();
-    cargarMangasMejorPuntuados();*/
+    cargarMangasMejorPuntuados();
     prueba();
   }, []);
+*/useEffect(() => {
+    let active = true;
 
+    const cargarHome = async () => {
+        try {
+            const datos = await getHomeCatalog();
+
+            if (active) {
+                setAnimesTemporada(datos.animeSeason);
+                setAnimesMejorPuntuados(datos.animeTopRated);
+                setMangasEnPublicacion(datos.mangaReleasing);
+                setMangasMejorPuntuados(datos.mangaTopRated);
+                setBanner(datos.banner);
+            }
+        } catch (error) {
+            console.error("Error al cargar Home:", error);
+        }
+    };
+
+    cargarHome();
+
+    return () => {
+        active = false;
+    };
+}, []);
 
   return (
     <div>
 
       <main className={styles.main}>
 
-        <CarruselImagenes />
+        <CarruselImagenes animes={banner} />
 
         {/*primera fila, temporada actual*/}
         <div className={styles.linea}>

@@ -84,3 +84,8 @@ export const getAnimePage = async ({
         hasNextPage: animePage.pageInfo.hasNextPage,
     };
 };
+
+export const getAnimeCatalog = async () => {
+    const response = await axios.get("http://localhost:3000/anime/catalog");
+    return response.data;
+};

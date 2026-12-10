@@ -6,6 +6,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import animeRoutes from './routes/anime.routes.js';
 import animeListRoutes from './routes/animeList.routes.js';
+import homeRoutes from './routes/home.routes.js';
 const app = express();
 
 app.use(express.json());
@@ -19,6 +20,7 @@ app.use("/manga-list", mangaListRoutes);
 app.use("/mangas", mangasRoutes);
 app.use("/anime", animeRoutes);
 app.use("/anime-list", animeListRoutes);
+app.use("/home", homeRoutes);
 
 app.get("/", (req, res) => {
     res.send("API funcionando");

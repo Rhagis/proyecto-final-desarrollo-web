@@ -3,12 +3,12 @@ import MiniCard from "../components/layout/MiniCard";
 import styles from "./Home.module.css";
 import { Link } from "react-router-dom";
 import { animeCategories } from "../catalogCategories";
-import { getAnimePage, getCurrentSeason } from "../services/anime.api";
+import { getAnimeCatalog } from "../services/anime.api";
 
 function BrowseAnime() {
   const [animePorSeccion, setAnimePorSeccion] = useState({});
 
-  useEffect(() => {
+  /*useEffect(() => {
     let active = true;
 
     const cargarSeccion = async (key, title, obtenerAnime) => {
@@ -38,7 +38,7 @@ function BrowseAnime() {
     return () => {
       active = false;
     };
-  }, []);
+  }, []);*/
 
   const secciones = [
     {
@@ -52,6 +52,28 @@ function BrowseAnime() {
       to: `/anime/categoria/${slug}`,
     })),
   ];
+
+  useEffect(() => {
+    let active = true;
+
+    const cargarCatalogo = async () => {
+        try {
+            const catalogo = await getAnimeCatalog();
+
+            if (active) {
+                setAnimePorSeccion(catalogo);
+            }
+        } catch (error) {
+            console.error("Error al cargar el catálogo:", error);
+        }
+    };
+
+    cargarCatalogo();
+
+    return () => {
+        active = false;
+    };
+}, []);
 
   return (
     <main className={styles.main}>

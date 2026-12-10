@@ -80,3 +80,8 @@ export const getMangaPage = async ({
         hasNextPage: mangaPage.pageInfo.hasNextPage,
     };
 };
+
+export const getMangaCatalog = async () => {
+    const response = await axios.get("http://localhost:3000/mangas/catalog");
+    return response.data;
+};

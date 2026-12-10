@@ -3,13 +3,13 @@ import MiniCard from "../components/layout/MiniCard";
 import styles from "./Home.module.css";
 import { Link } from "react-router-dom";
 import { mangaCategories } from "../catalogCategories";
-import { getMangaPage } from "../services/manga.api";
+import { getMangaCatalog } from "../services/manga.api";
 
 function BrowseManga() {
   //almaceno los mangas separados por seccion
   const [mangaPorSeccion, setMangaPorSeccion] = useState({});
 
-  useEffect(() => {
+  /*useEffect(() => {
     let active = true;
     
     //funcion encargada de obtener los mangas y guardarlos en el estado
@@ -40,8 +40,30 @@ function BrowseManga() {
     return () => {
       active = false;
     };
-  }, []);
+  }, []);*/
 
+
+  useEffect(() => {
+    let active = true;
+
+    const cargarCatalogo = async () => {
+        try {
+            const catalogo = await getMangaCatalog();
+
+            if (active) {
+                setMangaPorSeccion(catalogo);
+            }
+        } catch (error) {
+            console.error("Error al cargar el catálogo de mangas:", error);
+        }
+    };
+
+    cargarCatalogo();
+
+    return () => {
+        active = false;
+    };
+}, []);
   //esto contiene las 2 primeras secciones y con map(), incorpora todos los generos
   const secciones = mangaCategories.map(({ slug, title }) => ({
     key: slug,

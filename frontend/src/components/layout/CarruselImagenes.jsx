@@ -1,17 +1,18 @@
 import styles from "./CarruselImagenes.module.css";
 import { useEffect, useState } from "react";
-import axios from "axios";
+/*import axios from "axios";*/
 
-function CarruselImagenes() {
-  const [animes, setAnimes] = useState([]);
+function CarruselImagenes({ animes = [] }) {
+  /*const [animes, setAnimes] = useState([]);*/
   const [indiceActual, setIndiceActual] = useState(0);
-  const [animeConBanner, setAnimeConBanner] = useState([]);
+  /*const [animeConBanner, setAnimeConBanner] = useState([]);*/
 
   const animeActual = animes[indiceActual];
 
   const siguienteAnime = () => {
     console.log("Índice actual:", indiceActual);
     console.log("Cantidad de animes:", animes.length);
+    if (animes.length === 0) return;
 
     setIndiceActual((actual) => (actual + 1) % animes.length);
   };
@@ -19,11 +20,11 @@ function CarruselImagenes() {
   const anteriorAnime = () => {
     console.log("Índice actual:", indiceActual);
     console.log("Cantidad de animes:", animes.length);
-
+    if (animes.length === 0) return;
     setIndiceActual((actual) => (actual - 1 + animes.length) % animes.length);
   };
 
-  useEffect(() => {
+  /*useEffect(() => {
     const cargarAnimes = async () => {
       try {
         const response = await axios.get(
@@ -36,7 +37,7 @@ function CarruselImagenes() {
       }
     };
     cargarAnimes();
-  }, []);
+  }, []);*/
 
   //esto es para que cambien automaticamente las imagenes del carrusel
   useEffect(() => {
