@@ -1,0 +1,193 @@
+
+/* Contenedor principal de la página */
+.main {
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* Encabezado de resultados */
+.encabezado {
+    margin-bottom: 25px;
+}
+
+.titulo {
+    color: white;
+    margin: 5px 0 10px;
+}
+
+.busqueda {
+    color: #b9a8d9;
+    margin: 0;
+}
+
+/* Secciones de anime y manga */
+.seccion {
+    margin-bottom: 35px;
+}
+
+.subtitulo {
+    color: white;
+    margin: 15px 5px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #493765;
+}
+
+/* Mensajes de carga, error y resultados vacíos */
+.mensaje {
+    color: #c5b8d9;
+    margin: 25px 5px;
+    text-align: center;
+}
+
+.error {
+    color: #ff7777;
+    margin: 25px 5px;
+    text-align: center;
+}
+/* Contenedor de los controles de paginación */
+.paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+/* Botones anterior y siguiente */
+.paginacion button {
+    background-color: #493765;
+    color: white;
+    border: 1px solid #684d91;
+    border-radius: 6px;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* Efecto al pasar el cursor */
+.paginacion button:hover:not(:disabled) {
+    background-color: #684d91;
+}
+
+/* Estado deshabilitado */
+.paginacion button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Número de página */
+.paginacion span {
+    color: #c5b8d9;
+    font-size: 14px;
+}
+
+/* Formulario de búsqueda */
+.formularioBusqueda {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+/* Contenedor de cada campo */
+.campoFormulario {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 240px;
+    gap: 6px;
+}
+
+/* Etiquetas */
+.campoFormulario label {
+    color: #c5b8d9;
+    font-size: 14px;
+}
+
+/* Campo de texto y selector */
+.campoFormulario input,
+.campoFormulario select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 12px;
+    background-color: #211a30;
+    color: white;
+    border: 1px solid #684d91;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Botón de búsqueda */
+.botonBuscar {
+    padding: 10px 20px;
+    background-color: #493765;
+    color: white;
+    border: 1px solid #684d91;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Efecto hover */
+.botonBuscar:hover:not(:disabled) {
+    background-color: #684d91;
+}
+
+/* Estado deshabilitado */
+.botonBuscar:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+:global(.pageShell[data-theme="light"]) .titulo,
+:global(.pageShell[data-theme="light"]) .subtitulo {
+    color: #1e293b;
+}
+
+:global(.pageShell[data-theme="light"]) .subtitulo {
+    border-bottom-color: #cbd5e1;
+}
+
+:global(.pageShell[data-theme="light"]) .busqueda,
+:global(.pageShell[data-theme="light"]) .mensaje,
+:global(.pageShell[data-theme="light"]) .paginacion span,
+:global(.pageShell[data-theme="light"]) .campoFormulario label {
+    color: #475569;
+}
+
+:global(.pageShell[data-theme="light"]) .error {
+    color: #b91c1c;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario input,
+:global(.pageShell[data-theme="light"]) .campoFormulario select {
+    background-color: #ffffff;
+    color: #1e293b;
+    border-color: #cbd5e1;
+    color-scheme: light;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario input::placeholder {
+    color: #64748b;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario option {
+    background-color: #ffffff;
+    color: #1e293b;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario input:focus,
+:global(.pageShell[data-theme="light"]) .campoFormulario select:focus {
+    border-color: #7c3aed;
+    outline: none;
+}
+
+:global(.pageShell[data-theme="light"]) .paginacion button {
+    background-color: #e2e8f0;
+    color: #1e293b;
+    border-color: #cbd5e1;
+}
+
+:global(.pageShell[data-theme="light"]) .paginacion button:hover:not(:disabled) {
+    background-color: #cbd5e1;
+}

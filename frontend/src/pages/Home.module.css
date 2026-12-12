@@ -20,3 +20,8 @@
   align-items: center;
   justify-content: space-between;
 }
+
+:global(.pageShell[data-theme="light"]) .titulo,
+:global(.pageShell[data-theme="light"]) .verTodo {
+  color: #1e293b;
+}

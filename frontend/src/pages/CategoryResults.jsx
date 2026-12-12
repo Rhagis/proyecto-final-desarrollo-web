@@ -61,7 +61,10 @@ function CategoryResults({ tipoContenido }) {
           setHaySiguientePagina(resultado.hasNextPage);
         }
       } catch (error) {
-        console.error(`Error al cargar la categoría "${slugCategoria}":`, error);
+        console.error(
+          `Error al cargar la categoría "${slugCategoria}":`,
+          error,
+        );
         if (active) {
           setError("No se pudo cargar esta categoría.");
         }
@@ -92,17 +95,34 @@ function CategoryResults({ tipoContenido }) {
         </div>
       </header>
 
-      {cargando && <p className={styles.status} role="status">Cargando cards...</p>}
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {cargando && (
+        <p className={styles.status} role="status">
+          Cargando cards...
+        </p>
+      )}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
       {!cargando && !error && animes.length === 0 && (
-        <p className={styles.status}>No hay obras disponibles en esta categoría.</p>
+        <p className={styles.status}>
+          No hay obras disponibles en esta categoría.
+        </p>
       )}
       {!cargando && !error && animes.length > 0 && (
-        <MiniCard animes={animes} tipoContenido={tipoContenido} limit={cardsPorPagina} />
+        <MiniCard
+          animes={animes}
+          tipoContenido={tipoContenido}
+          limit={cardsPorPagina}
+        />
       )}
 
       {categoria && (
-        <nav className={styles.pagination} aria-label="Paginación de categorías">
+        <nav
+          className={styles.pagination}
+          aria-label="Paginación de categorías"
+        >
           <button
             className={styles.pageButton}
             type="button"

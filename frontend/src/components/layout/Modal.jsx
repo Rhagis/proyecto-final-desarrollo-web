@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import styles from "./Modal.module.css";
 
-function Modal({ isOpen, onClose, children }) {
+function Modal({ isOpen, onClose, children, themeAware = false }) {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -28,7 +28,7 @@ function Modal({ isOpen, onClose, children }) {
       role="dialog"
     >
       <div
-        className={styles.modal}
+        className={`${styles.modal} ${themeAware ? styles.themeAware : ""}`}
         onClick={(event) => event.stopPropagation()}
       >
         <button

@@ -1,10 +1,14 @@
 import styles from "./CarruselImagenes.module.css";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Modal from "./Modal";
+import AgregarAnimeModal from "./AgregarAnimeModal";
 /*import axios from "axios";*/
 
-function CarruselImagenes({ animes = [] }) {
+function CarruselImagenes({ animes = [], isLoggedIn = false }) {
   /*const [animes, setAnimes] = useState([]);*/
   const [indiceActual, setIndiceActual] = useState(0);
+  const [mostrarModalLista, setMostrarModalLista] = useState(false);
   /*const [animeConBanner, setAnimeConBanner] = useState([]);*/
 
   const animeActual = animes[indiceActual];
@@ -24,31 +28,16 @@ function CarruselImagenes({ animes = [] }) {
     setIndiceActual((actual) => (actual - 1 + animes.length) % animes.length);
   };
 
-  /*useEffect(() => {
-    const cargarAnimes = async () => {
-      try {
-        const response = await axios.get(
-          "http://localhost:3000/anime/banner",
-        );
-        setAnimes(response.data.data.Page.media);
-        console.log(animes)
-      } catch (error) {
-        console.error("Error al obtener los animes:", error);
-      }
-    };
-    cargarAnimes();
-  }, []);*/
-
   //esto es para que cambien automaticamente las imagenes del carrusel
   useEffect(() => {
-    if (animes.length === 0) return;
+    if (animes.length === 0 || mostrarModalLista) return;
 
     const intervalo = setInterval(() => {
         setIndiceActual((actual) => (actual + 1) % animes.length);
     }, 5000);
 
     return () => clearInterval(intervalo);
-  }, [animes]);
+  }, [animes, mostrarModalLista]);
 
   return (
     <section className={styles.carrusel}>
@@ -69,14 +58,27 @@ function CarruselImagenes({ animes = [] }) {
           <p className={styles.carrusel_subtitulo}>
             {animeActual?.genres?.join(", ")}
           </p>
-          {/*
-          <p className={styles.carrusel_descripcion}>
-            {animeActual?.description}
-          </p>* */}
+          
           </div>
           <div className={styles.carrusel_acciones}>
-            <button className="btn btn-primary">Ver Ahora</button>
-            <button className="btn btn-ghost">Agregar a lista</button>
+            {animeActual && (
+              <Link
+                className="btn btn-primary"
+                to={`/anime/${animeActual.id}`}
+              >
+                Ver ahora
+              </Link>
+            )}
+            {isLoggedIn && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setMostrarModalLista(true)}
+                disabled={!animeActual}
+              >
+                Agregar a lista
+              </button>
+            )}
           </div>
         </div>
         <button className={styles.carrusel_anterior} onClick={anteriorAnime}>
@@ -86,6 +88,17 @@ function CarruselImagenes({ animes = [] }) {
           →
         </button>
       </div>
+
+      <Modal
+        isOpen={mostrarModalLista}
+        onClose={() => setMostrarModalLista(false)}
+        themeAware
+      >
+        <AgregarAnimeModal
+          anime={animeActual}
+          onClose={() => setMostrarModalLista(false)}
+        />
+      </Modal>
     </section>
   );
 }

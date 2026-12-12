@@ -22,6 +22,13 @@
   padding: 1rem;
 }
 
+:global(.pageShell[data-theme="light"]) .themeAware {
+  color: #1e293b;
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+}
+
 .closeButton {
   position: absolute;
   top: 0.75rem;
@@ -35,6 +42,11 @@
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
+}
+
+:global(.pageShell[data-theme="light"]) .themeAware .closeButton {
+  background: #f1f5f9;
+  color: #1e293b;
 }
 
 .content {

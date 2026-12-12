@@ -50,7 +50,9 @@ function MangaDetail() {
 
     const cargarManga = async () => {
       try {
-        const response = await axios.get(`http://localhost:3000/mangas/${mangaId}`);
+        const response = await axios.get(
+          `http://localhost:3000/mangas/${mangaId}`,
+        );
         const mangaEncontrado = response.data?.data?.Media;
 
         if (tieneGeneroBloqueado(mangaEncontrado?.genres)) {
@@ -100,10 +102,12 @@ function MangaDetail() {
         const lista = await getMangaList();
         const mangaGuardado = opcionesEstado
           .flatMap(({ valor, campo }) =>
-            (Array.isArray(lista?.[campo]) ? lista[campo] : []).map((entrada) => ({
-              ...entrada,
-              estado: valor,
-            }))
+            (Array.isArray(lista?.[campo]) ? lista[campo] : []).map(
+              (entrada) => ({
+                ...entrada,
+                estado: valor,
+              }),
+            ),
           )
           .find((entrada) => Number(entrada.mangaid) === mangaId);
 
@@ -116,7 +120,9 @@ function MangaDetail() {
       } catch (error) {
         if (active) {
           console.error("Error al obtener las listas de manga:", error);
-          setErrorLista("No se pudo comprobar si el manga ya está en tus listas.");
+          setErrorLista(
+            "No se pudo comprobar si el manga ya está en tus listas.",
+          );
         }
       }
     };
@@ -154,12 +160,13 @@ function MangaDetail() {
       await moveMangaToList(
         {
           mangaid: manga.id,
-          mangaTitle: manga.title?.romaji ?? manga.title?.english ?? "Manga sin título",
+          mangaTitle:
+            manga.title?.romaji ?? manga.title?.english ?? "Manga sin título",
           mangaCoverImage: manga.coverImage?.large ?? "",
           episodes: capitulos,
           volumes: volumenes,
         },
-        estadoLista
+        estadoLista,
       );
       setMangaEnLista(true);
       setMensajeLista("Manga guardado correctamente.");
@@ -265,7 +272,11 @@ function MangaDetail() {
             </div>
 
             <button type="submit" disabled={guardando}>
-              {guardando ? "Guardando..." : mangaEnLista ? "Actualizar" : "Guardar"}
+              {guardando
+                ? "Guardando..."
+                : mangaEnLista
+                  ? "Actualizar"
+                  : "Guardar"}
             </button>
             {errorLista && <p role="alert">{errorLista}</p>}
             {mensajeLista && <p role="status">{mensajeLista}</p>}
@@ -293,7 +304,9 @@ function MangaDetail() {
             </p>
           )}
           {manga.description && (
-            <p className={styles.descripcion}>{limpiarHTML(manga.description)}</p>
+            <p className={styles.descripcion}>
+              {limpiarHTML(manga.description)}
+            </p>
           )}
         </div>
       </div>

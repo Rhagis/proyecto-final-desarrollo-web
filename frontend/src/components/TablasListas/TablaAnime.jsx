@@ -1,11 +1,6 @@
 import styles from "./TablasListas.module.css";
 
-function TablaAnime({ 
-        datos = [], 
-        onEditar,
-        onCambiarProgreso = () => {},
-      }) {
-
+function TablaAnime({ datos = [], onEditar, onCambiarProgreso = () => {} }) {
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
@@ -43,15 +38,26 @@ function TablaAnime({
               {/*muestro el progreso de los episodios*/}
               <td>
                 <div className={styles.progress}>
-                  <button className={styles.progressButton} type="button" aria-label="Reducir episodios vistos" onClick={() => onCambiarProgreso(anime, "episodes", -1)}>
+                  <button
+                    className={styles.progressButton}
+                    type="button"
+                    aria-label="Reducir episodios vistos"
+                    onClick={() => onCambiarProgreso(anime, "episodes", -1)}
+                  >
                     -
                   </button>
 
                   <span>
-                    {anime.episodes ?? anime.episodiosVistos ?? 0} / {anime.episodiosTotales ?? "?"}  
+                    {anime.episodes ?? anime.episodiosVistos ?? 0} /{" "}
+                    {anime.episodiosTotales ?? "?"}
                   </span>
 
-                  <button className={styles.progressButton} type="button" aria-label="Aumentar episodios vistos" onClick={() => onCambiarProgreso(anime, "episodes", 1)}>
+                  <button
+                    className={styles.progressButton}
+                    type="button"
+                    aria-label="Aumentar episodios vistos"
+                    onClick={() => onCambiarProgreso(anime, "episodes", 1)}
+                  >
                     +
                   </button>
                 </div>

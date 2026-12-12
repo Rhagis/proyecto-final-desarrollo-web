@@ -16,6 +16,10 @@
   color: white;
 }
 
+:global(.pageShell[data-theme="light"]) .title {
+  color: #000000;
+}
+
 .status,
 .error {
   padding: 1rem 0;
@@ -49,4 +53,8 @@
 
 .pageNumber {
   color: var(--color-text);
+}
+
+:global(.pageShell[data-theme="light"]) .pageNumber {
+  color: #1e293b;
 }

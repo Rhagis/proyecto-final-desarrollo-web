@@ -14,7 +14,7 @@ const opcionesEstado = [
   { valor: "dropped", nombre: "Abandonada", campo: "animeDropped" },
 ];
 
-function AnimeDetail() {
+function AnimeDetail({ isLoggedIn }) {
   const { id } = useParams();
   const [anime, setAnime] = useState(null);
   const [error, setError] = useState("");
@@ -46,7 +46,9 @@ function AnimeDetail() {
 
     const cargarAnime = async () => {
       try {
-        const response = await axios.get(`http://localhost:3000/anime/${animeId}`);
+        const response = await axios.get(
+          `http://localhost:3000/anime/${animeId}`,
+        );
         const animeEncontrado = response.data?.data?.Media;
 
         if (tieneGeneroBloqueado(animeEncontrado?.genres)) {
@@ -84,7 +86,7 @@ function AnimeDetail() {
     setErrorLista("");
     setMensajeLista("");
 
-    if (!Number.isInteger(animeId) || animeId <= 0) {
+    if (!isLoggedIn || !Number.isInteger(animeId) || animeId <= 0) {
       return () => {
         active = false;
       };
@@ -95,22 +97,30 @@ function AnimeDetail() {
         const lista = await getAnimeList();
         const animeGuardado = opcionesEstado
           .flatMap(({ valor, campo }) =>
-            (Array.isArray(lista?.[campo]) ? lista[campo] : []).map((entrada) => ({
-              ...entrada,
-              estado: valor,
-            }))
+            (Array.isArray(lista?.[campo]) ? lista[campo] : []).map(
+              (entrada) => ({
+                ...entrada,
+                estado: valor,
+              }),
+            ),
           )
           .find((entrada) => Number(entrada.animeid) === animeId);
 
         if (active && animeGuardado) {
           setAnimeEnLista(true);
           setEstadoLista(animeGuardado.estado);
-          setEpisodiosVistos(String(animeGuardado.episodiosVistos ?? 0));
+          setEpisodiosVistos(
+            String(
+              animeGuardado.episodes ?? animeGuardado.episodiosVistos ?? 0,
+            ),
+          );
         }
       } catch (error) {
         if (active && error.message !== "Lista de usuario no encontrada.") {
           console.error("Error al obtener las listas de anime:", error);
-          setErrorLista("No se pudo comprobar si la serie ya está en tus listas.");
+          setErrorLista(
+            "No se pudo comprobar si la serie ya está en tus listas.",
+          );
         }
       }
     };
@@ -120,7 +130,7 @@ function AnimeDetail() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, isLoggedIn]);
 
   const guardarEnLista = async (event) => {
     event.preventDefault();
@@ -143,12 +153,13 @@ function AnimeDetail() {
       await moveAnimeToList(
         {
           animeid: anime.id,
-          animeTitle: anime.title?.romaji ?? anime.title?.english ?? "Serie sin título",
+          animeTitle:
+            anime.title?.romaji ?? anime.title?.english ?? "Serie sin título",
           animeCoverImage: anime.coverImage?.large ?? "",
           episodiosVistos: episodios,
           episodiosTotales,
         },
-        estadoLista
+        estadoLista,
       );
       setAnimeEnLista(true);
       setMensajeLista("Serie guardada correctamente.");
@@ -175,7 +186,7 @@ function AnimeDetail() {
 
   return (
     <article className={styles.detalle}>
-      <Link className={styles.volver} to="/">
+      <Link className={`${styles.volver} ${styles.serieVolver}`} to="/">
         Volver a home
       </Link>
       <div className={styles.contenido}>
@@ -185,56 +196,65 @@ function AnimeDetail() {
             src={anime.coverImage?.large}
             alt={`Portada de ${anime.title?.romaji ?? "la serie"}`}
           />
-          <form className={styles.formularioLista} onSubmit={guardarEnLista}>
-            <label htmlFor="estadoLista">Estado:</label>
-            <select
-              id="estadoLista"
-              value={estadoLista}
-              onChange={(event) => setEstadoLista(event.target.value)}
+          {isLoggedIn && (
+            <form
+              className={`${styles.formularioLista} ${styles.serieFormularioLista}`}
+              onSubmit={guardarEnLista}
             >
-              {opcionesEstado.map((opcion) => (
-                <option key={opcion.valor} value={opcion.valor}>
-                  {opcion.nombre}
-                </option>
-              ))}
-            </select>
-
-            <label htmlFor="episodiosVistos">Episodios:</label>
-            <div className={styles.controlEpisodios}>
-              <input
-                id="episodiosVistos"
-                type="number"
-                min="0"
-                max={episodiosTotales ?? undefined}
-                step="1"
-                value={episodiosVistos}
-                onChange={(event) => setEpisodiosVistos(event.target.value)}
-              />
-              <span>/ {episodiosTotales ?? "?"}</span>
-              <button
-                type="button"
-                aria-label="Sumar un episodio visto"
-                disabled={
-                  episodiosTotales !== null &&
-                  Number(episodiosVistos) >= episodiosTotales
-                }
-                onClick={() =>
-                  setEpisodiosVistos(String(Number(episodiosVistos) + 1))
-                }
+              <label htmlFor="estadoLista">Estado:</label>
+              <select
+                id="estadoLista"
+                value={estadoLista}
+                onChange={(event) => setEstadoLista(event.target.value)}
               >
-                +
-              </button>
-            </div>
+                {opcionesEstado.map((opcion) => (
+                  <option key={opcion.valor} value={opcion.valor}>
+                    {opcion.nombre}
+                  </option>
+                ))}
+              </select>
 
-            <button type="submit" disabled={guardando}>
-              {guardando ? "Guardando..." : animeEnLista ? "Actualizar" : "Guardar"}
-            </button>
-            {errorLista && <p role="alert">{errorLista}</p>}
-            {mensajeLista && <p role="status">{mensajeLista}</p>}
-          </form>
+              <label htmlFor="episodiosVistos">Episodios:</label>
+              <div className={styles.controlEpisodios}>
+                <input
+                  id="episodiosVistos"
+                  type="number"
+                  min="0"
+                  max={episodiosTotales ?? undefined}
+                  step="1"
+                  value={episodiosVistos}
+                  onChange={(event) => setEpisodiosVistos(event.target.value)}
+                />
+                <span>/ {episodiosTotales ?? "?"}</span>
+                <button
+                  type="button"
+                  aria-label="Sumar un episodio visto"
+                  disabled={
+                    episodiosTotales !== null &&
+                    Number(episodiosVistos) >= episodiosTotales
+                  }
+                  onClick={() =>
+                    setEpisodiosVistos(String(Number(episodiosVistos) + 1))
+                  }
+                >
+                  +
+                </button>
+              </div>
+
+              <button type="submit" disabled={guardando}>
+                {guardando
+                  ? "Guardando..."
+                  : animeEnLista
+                    ? "Actualizar"
+                    : "Guardar"}
+              </button>
+              {errorLista && <p role="alert">{errorLista}</p>}
+              {mensajeLista && <p role="status">{mensajeLista}</p>}
+            </form>
+          )}
         </div>
-        
-        <div className={styles.informacion}>
+
+        <div className={`${styles.informacion} ${styles.serieInformacion}`}>
           <h1>{anime.title?.romaji ?? "Serie sin título"}</h1>
           {anime.title?.english && <p>{anime.title.english}</p>}
           <p>
@@ -252,7 +272,9 @@ function AnimeDetail() {
             </p>
           )}
           {anime.description && (
-            <p className={styles.descripcion}>{limpiarHTML(anime.description)}</p>
+            <p className={styles.descripcion}>
+              {limpiarHTML(anime.description)}
+            </p>
           )}
         </div>
       </div>

@@ -16,8 +16,12 @@ function CurrentSeasonAnime() {
         const resultado = await getAllCurrentSeasonAnime();
         if (active) setAnimes(resultado);
       } catch (error) {
-        console.error("Error al cargar los animes de la temporada actual:", error);
-        if (active) setError("No se pudieron cargar los animes de la temporada actual.");
+        console.error(
+          "Error al cargar los animes de la temporada actual:",
+          error,
+        );
+        if (active)
+          setError("No se pudieron cargar los animes de la temporada actual.");
       } finally {
         if (active) setCargando(false);
       }

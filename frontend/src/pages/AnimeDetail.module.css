@@ -142,6 +142,10 @@
   gap: 0.75rem;
 }
 
+.serieInformacion {
+  color: var(--color-text);
+}
+
 .informacion h1 {
   margin-bottom: 0.5rem;
 }
@@ -157,6 +161,43 @@
 
 .estado {
   padding: var(--space-lg);
+}
+
+:global(.pageShell[data-theme="light"]) .serieInformacion {
+  --color-text: #111827;
+  --color-text-muted: #334155;
+}
+
+:global(.pageShell[data-theme="light"]) .serieVolver {
+  color: #111827;
+}
+
+:global(.pageShell[data-theme="light"]) .serieFormularioLista {
+  --color-text: #111827;
+  --color-text-muted: #475569;
+  --color-surface-2: #f1f5f9;
+  color-scheme: light;
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+:global(.pageShell[data-theme="light"]) .serieFormularioLista input,
+:global(.pageShell[data-theme="light"]) .serieFormularioLista select {
+  border-color: #cbd5e1;
+}
+
+:global(.pageShell[data-theme="light"]) .serieFormularioLista input:focus,
+:global(.pageShell[data-theme="light"]) .serieFormularioLista select:focus {
+  border-color: #94a3b8;
+}
+
+:global(.pageShell[data-theme="light"]) .serieFormularioLista .controlEpisodios button {
+  border-color: #cbd5e1;
+}
+
+:global(.pageShell[data-theme="light"]) .serieFormularioLista .controlEpisodios button:hover:not(:disabled) {
+  background: #e2e8f0;
 }
 
 @media (max-width: 600px) {

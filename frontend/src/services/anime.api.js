@@ -62,12 +62,13 @@ export const getAnimePage = async ({
     page = 1,
     perPage = 25,
     sort = "POPULARITY_DESC",
-    genre
+    genre, 
+    search
 } = {}) => {
     const response = await axios.get(
         "http://localhost:3000/anime",
         {
-            params: { page, perPage, sort, genre }
+            params: { page, perPage, sort, genre, search }
         }
     );
     const animePage = response.data?.data?.Page;

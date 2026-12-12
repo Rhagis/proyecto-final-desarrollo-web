@@ -83,15 +83,15 @@ const currentSeason = () => {
     };
 };
 
-const getAnimeList = async (page = 1, perPage = 10, sort = null, genre = null) => {
+const getAnimeList = async (page = 1, perPage = 10, sort = null, genre = null, search = null) => {
 try {
     const query = `
-    query ($page: Int, $perPage: Int, $sort: [MediaSort], $genre: String, $excludedGenres: [String]) {
+    query ($page: Int, $perPage: Int, $sort: [MediaSort], $genre: String, $search: String, $excludedGenres: [String]) {
         Page(page: $page, perPage: $perPage) {
             pageInfo {
                 hasNextPage
             }
-            media(type: ANIME, sort: $sort, genre: $genre, genre_not_in: $excludedGenres) {
+            media(type: ANIME, sort: $sort, genre: $genre, search: $search, genre_not_in: $excludedGenres) {
                 id
                 title {
                     romaji
@@ -114,6 +114,7 @@ try {
         perPage: Number(perPage),
         sort: sort ? [sort] : null,
         genre,
+        search,
         excludedGenres: EXCLUDED_GENRES
     };
 
@@ -312,12 +313,12 @@ const fetchAnimeById = async (id) => {
         throw error;
     }
 };
-const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status = null, genre = null) => {
+const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status = null, genre = null, search = null) => {
     try {
         const statusVariable = status ? ", $status: MediaStatus" : "";
         const statusFilter = status ? "status: $status" : "";
         const query = `
-        query ($page: Int, $perPage: Int, $sort: [MediaSort], $excludedGenres: [String], $genre: String${statusVariable}) {
+        query ($page: Int, $perPage: Int, $sort: [MediaSort], $excludedGenres: [String], $genre: String, $search: String${statusVariable}) {
             Page(page: $page, perPage: $perPage) {
                 pageInfo {
                     hasNextPage
@@ -328,6 +329,7 @@ const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status 
                     ${statusFilter}
                     genre_not_in: $excludedGenres
                     genre: $genre
+                    search: $search
                     isAdult: false
                 ) {
                     id
@@ -353,7 +355,8 @@ const getMangaList = async (page = 1, perPage = 10, sort = "SCORE_DESC", status 
             perPage: Number(perPage),
             sort: [sort],
             excludedGenres: EXCLUDED_GENRES,
-            genre
+            genre,
+            search
         };
         if (status) {
             variables.status = status;

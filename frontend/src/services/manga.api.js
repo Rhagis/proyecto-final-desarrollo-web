@@ -58,12 +58,13 @@ export const getMangaPage = async ({
     perPage = 25,
     sort = "POPULARITY_DESC",
     status,
-    genre
+    genre,
+    search
 } = {}) => {
     const response = await axios.get(
         "http://localhost:3000/mangas",
         {
-            params: { page, perPage, sort, status, genre }
+            params: { page, perPage, sort, status, genre, search }
         }
     );
     const mangaPage = response.data?.data?.Page;
