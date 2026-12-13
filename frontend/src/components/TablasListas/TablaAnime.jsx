@@ -29,14 +29,14 @@ function TablaAnime({ datos = [], onEditar, onCambiarProgreso = () => {} }) {
               </td>
 
               {/*Titulo como enlace*/}
-              <td>
+              <td className={styles.titleCell}>
                 <a className={styles.workLink} href={`/anime/${anime.animeid}`}>
                   {anime.animeTitle}
                 </a>
               </td>
 
               {/*muestro el progreso de los episodios*/}
-              <td>
+              <td className={styles.progressCell}>
                 <div className={styles.progress}>
                   <button
                     className={styles.progressButton}
@@ -64,7 +64,7 @@ function TablaAnime({ datos = [], onEditar, onCambiarProgreso = () => {} }) {
               </td>
 
               {/*enlace al modal*/}
-              <td>
+              <td className={styles.actionCell}>
                 <a
                   className={styles.editLink}
                   href="#"

@@ -20,6 +20,16 @@ import {
 import ConfirmarCompletadoModal from "./ConfirmarCompletadoModal";
 import { tieneGeneroBloqueado } from "../../utils/tieneGeneroBloqueado";
 
+const preferenciasLista = {
+  tipoContenido: "animanga-lista-tipo-contenido",
+  modoVista: "animanga-lista-modo-vista",
+};
+
+const obtenerPreferencia = (clave, opciones, valorPredeterminado) => {
+  const valorGuardado = localStorage.getItem(clave);
+  return opciones.includes(valorGuardado) ? valorGuardado : valorPredeterminado;
+};
+
 function TablasListas({
   titulo,
   cargando = false,
@@ -27,9 +37,21 @@ function TablasListas({
   listaActual,
 }) {
   //guardo el tipo de contenido elegido
-  const [tipoContenido, setTipoContenido] = useState("anime");
+  const [tipoContenido, setTipoContenido] = useState(() =>
+    obtenerPreferencia(
+      preferenciasLista.tipoContenido,
+      ["anime", "manga"],
+      "anime",
+    ),
+  );
   //guardo el formato de vista
-  const [modoVista, setModoVista] = useState("tabla");
+  const [modoVista, setModoVista] = useState(() =>
+    obtenerPreferencia(
+      preferenciasLista.modoVista,
+      ["tabla", "cards"],
+      "tabla",
+    ),
+  );
   //guardo el texto del buscador
   const [busqueda, setBusqueda] = useState("");
   //guarda la forma de ordenar la lista
@@ -484,7 +506,13 @@ function TablasListas({
               type="button"
               className={`${styles.segmentButton} ${tipoContenido === "anime" ? styles.selected : ""}`}
               aria-pressed={tipoContenido === "anime"}
-              onClick={() => setTipoContenido("anime")}
+              onClick={() => {
+                setTipoContenido("anime");
+                localStorage.setItem(
+                  preferenciasLista.tipoContenido,
+                  "anime",
+                );
+              }}
             >
               Anime
             </button>
@@ -493,7 +521,13 @@ function TablasListas({
               type="button"
               className={`${styles.segmentButton} ${tipoContenido === "manga" ? styles.selected : ""}`}
               aria-pressed={tipoContenido === "manga"}
-              onClick={() => setTipoContenido("manga")}
+              onClick={() => {
+                setTipoContenido("manga");
+                localStorage.setItem(
+                  preferenciasLista.tipoContenido,
+                  "manga",
+                );
+              }}
             >
               Manga
             </button>
@@ -507,7 +541,10 @@ function TablasListas({
               type="button"
               className={`${styles.segmentButton} ${modoVista === "tabla" ? styles.selected : ""}`}
               aria-pressed={modoVista === "tabla"}
-              onClick={() => setModoVista("tabla")}
+              onClick={() => {
+                setModoVista("tabla");
+                localStorage.setItem(preferenciasLista.modoVista, "tabla");
+              }}
             >
               Tabla
             </button>
@@ -516,7 +553,10 @@ function TablasListas({
               type="button"
               className={`${styles.segmentButton} ${modoVista === "cards" ? styles.selected : ""}`}
               aria-pressed={modoVista === "cards"}
-              onClick={() => setModoVista("cards")}
+              onClick={() => {
+                setModoVista("cards");
+                localStorage.setItem(preferenciasLista.modoVista, "cards");
+              }}
             >
               Cards
             </button>
@@ -577,6 +617,7 @@ function TablasListas({
           <CardsAnime 
             datos={datosOrdenados}
             onEditar={abrirModalEditar}
+            onCambiarProgreso={manejarCambioProgreso}
           />
         )}
 
@@ -584,6 +625,7 @@ function TablasListas({
           <CardsManga 
             datos={datosOrdenados}
             onEditar={abrirModalEditar}
+            onCambiarProgreso={manejarCambioProgreso}
           />
         )}
 

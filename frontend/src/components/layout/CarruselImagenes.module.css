@@ -154,3 +154,44 @@
 .carrusel_siguiete {
     right: 10px;
 }
+
+@media (max-width: 768px) {
+    .carrusel_slide {
+        height: 280px;
+        padding: 24px 40px;
+    }
+
+    .carrusel_encabezado {
+        margin-top: 12px;
+        margin-bottom: 12px;
+    }
+
+    .carrusel_nombre {
+        max-width: 15ch;
+        margin-bottom: 10px;
+        font-size: 24px;
+        line-height: 1.2;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .carrusel_subtitulo {
+        max-width: 28ch;
+        margin-bottom: 8px;
+        font-size: 14px;
+        line-height: 1.2;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .carrusel_acciones {
+        gap: 8px;
+    }
+
+    .carrusel_acciones button {
+        height: 36px;
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+}

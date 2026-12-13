@@ -1,7 +1,7 @@
 .minicard {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(12px, 2vw, 24px);
   box-sizing: border-box;
 }
@@ -70,4 +70,32 @@
   margin: 0;
   text-align: left;
   font-size: 15px;
+}
+
+@media (max-width: 1200px) {
+  .minicard {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .minicard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .minicard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .minicard_slide {
+    padding: clamp(10px, 3vw, 16px);
+  }
+}
+
+@media (max-width: 420px) {
+  .minicard {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

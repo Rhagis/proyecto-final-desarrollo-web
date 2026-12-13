@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import styles from "./MenuGeneral.module.css";
 
@@ -87,45 +88,87 @@ const personalLinks = [
 ];
 
 function MenuGeneral({ isLoggedIn = false }) {
+  const [menuAbierto, setMenuAbierto] = useState(false);
+
+  useEffect(() => {
+    const cerrarConEscape = (event) => {
+      if (event.key === "Escape") setMenuAbierto(false);
+    };
+
+    document.addEventListener("keydown", cerrarConEscape);
+    return () => document.removeEventListener("keydown", cerrarConEscape);
+  }, []);
+
+  const cerrarMenu = () => setMenuAbierto(false);
+
   return (
-    <aside className={styles.menu}>
-      <nav className={styles.nav} aria-label="Menú principal">
-        {mainLinks.map(({ to, label, icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === "/"}
-            className={({ isActive }) =>
-              `${styles.link} ${isActive ? styles.active : ""}`
-            }
-          >
-            <span className={styles.icon} aria-hidden="true">{icon}</span>
-            <span>{label}</span>
-          </NavLink>
-        ))}
-      </nav>
+    <>
+      <button
+        type="button"
+        className={styles.menuToggle}
+        onClick={() => setMenuAbierto((abierto) => !abierto)}
+        aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={menuAbierto}
+        aria-controls="menu-general"
+      >
+        <span />
+        <span />
+        <span />
+      </button>
 
-      {isLoggedIn && (
-        <>
-          <div className={styles.divider} aria-hidden="true" />
-
-          <div className={styles.userSection}>
-            {personalLinks.map(({ to, label, icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `${styles.userLink} ${isActive ? styles.active : ""}`
-                }
-              >
-                <span className={styles.icon} aria-hidden="true">{icon}</span>
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </div>
-        </>
+      {menuAbierto && (
+        <button
+          type="button"
+          className={styles.overlay}
+          onClick={cerrarMenu}
+          aria-label="Cerrar menú"
+        />
       )}
-    </aside>
+
+      <aside
+        id="menu-general"
+        className={`${styles.menu} ${menuAbierto ? styles.menuAbierto : ""}`}
+      >
+        <nav className={styles.nav} aria-label="Menú principal">
+          {mainLinks.map(({ to, label, icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              className={({ isActive }) =>
+                `${styles.link} ${isActive ? styles.active : ""}`
+              }
+              onClick={cerrarMenu}
+            >
+              <span className={styles.icon} aria-hidden="true">{icon}</span>
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        {isLoggedIn && (
+          <>
+            <div className={styles.divider} aria-hidden="true" />
+
+            <div className={styles.userSection}>
+              {personalLinks.map(({ to, label, icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  className={({ isActive }) =>
+                    `${styles.userLink} ${isActive ? styles.active : ""}`
+                  }
+                  onClick={cerrarMenu}
+                >
+                  <span className={styles.icon} aria-hidden="true">{icon}</span>
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </>
+        )}
+      </aside>
+    </>
   );
 }
 

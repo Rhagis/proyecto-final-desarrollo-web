@@ -1,6 +1,10 @@
 import styles from "./TablasListas.module.css";
 
-function CardsAnime({ datos = [], onEditar }) {
+function CardsAnime({
+  datos = [],
+  onEditar,
+  onCambiarProgreso = () => {},
+}) {
   return (
     <div className={styles.cardsGrid}>
       {datos.map((anime, indice) => (
@@ -30,6 +34,7 @@ function CardsAnime({ datos = [], onEditar }) {
                   className={styles.progressButton}
                   type="button"
                   aria-label="Reducir episodios vistos"
+                  onClick={() => onCambiarProgreso(anime, "episodes", -1)}
                 >
                   -
                 </button>
@@ -41,6 +46,7 @@ function CardsAnime({ datos = [], onEditar }) {
                   className={styles.progressButton}
                   type="button"
                   aria-label="Aumentar episodios vistos"
+                  onClick={() => onCambiarProgreso(anime, "episodes", 1)}
                 >
                   +
                 </button>

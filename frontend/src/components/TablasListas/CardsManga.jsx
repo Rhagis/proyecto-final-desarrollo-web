@@ -1,6 +1,10 @@
 import styles from "./TablasListas.module.css";
 
-function CardsManga({ datos = [], onEditar }) {
+function CardsManga({
+  datos = [],
+  onEditar,
+  onCambiarProgreso = () => {},
+}) {
   return (
     <div className={styles.cardsGrid}>
       {datos.map((manga, indice) => (
@@ -30,6 +34,7 @@ function CardsManga({ datos = [], onEditar }) {
                   className={styles.progressButton}
                   type="button"
                   aria-label="Reducir capítulos leídos"
+                  onClick={() => onCambiarProgreso(manga, "episodes", -1)}
                 >
                   -
                 </button>
@@ -41,6 +46,7 @@ function CardsManga({ datos = [], onEditar }) {
                   className={styles.progressButton}
                   type="button"
                   aria-label="Aumentar capítulos leídos"
+                  onClick={() => onCambiarProgreso(manga, "episodes", 1)}
                 >
                   +
                 </button>
@@ -54,6 +60,7 @@ function CardsManga({ datos = [], onEditar }) {
                   className={styles.progressButton}
                   type="button"
                   aria-label="Reducir volúmenes leídos"
+                  onClick={() => onCambiarProgreso(manga, "volumes", -1)}
                 >
                   -
                 </button>
@@ -65,6 +72,7 @@ function CardsManga({ datos = [], onEditar }) {
                   className={styles.progressButton}
                   type="button"
                   aria-label="Aumentar volúmenes leídos"
+                  onClick={() => onCambiarProgreso(manga, "volumes", 1)}
                 >
                   +
                 </button>

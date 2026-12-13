@@ -200,13 +200,54 @@
   background: #e2e8f0;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .contenido {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
 
-  .columnaLateral,
+  .columnaLateral {
+    grid-template-columns: minmax(148.5px, 1.0125fr) minmax(0, 0.9875fr);
+    gap: 0.5rem;
+    align-items: start;
+  }
+
   .portada {
-    width: min(100%, 280px);
+    width: 100%;
+  }
+
+  .formularioLista {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    width: 96%;
+    justify-self: end;
+    padding: 0.75rem;
+  }
+
+  .formularioLista > button[type="submit"],
+  .formularioLista > [role="alert"],
+  .formularioLista > [role="status"] {
+    grid-column: 1;
+  }
+
+  .controlEpisodios {
+    gap: 0.35rem;
+  }
+
+  .controlEpisodios input {
+    width: 3.25rem;
+    padding-right: 0.25rem;
+    padding-left: 0.4rem;
+  }
+
+  .controlEpisodios button {
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+  }
+
+  .informacion {
+    grid-column: 1;
   }
 }
