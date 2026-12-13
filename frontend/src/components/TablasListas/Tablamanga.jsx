@@ -31,14 +31,14 @@ function TablaManga({ datos = [], onEditar, onCambiarProgreso = () => {} }) {
               </td>
 
               {/*titulo*/}
-              <td>
+              <td className={styles.titleCell}>
                 <a className={styles.workLink} href={`/manga/${manga.mangaid}`}>
                   {manga.mangaTitle}
                 </a>
               </td>
 
               {/*capitulos*/}
-              <td>
+              <td className={styles.progressCell}>
                 <div className={styles.progress}>
                   <button
                     className={styles.progressButton}
@@ -66,7 +66,7 @@ function TablaManga({ datos = [], onEditar, onCambiarProgreso = () => {} }) {
               </td>
 
               {/*volumenes*/}
-              <td>
+              <td className={styles.progressCell}>
                 <div className={styles.progress}>
                   <button
                     className={styles.progressButton}
@@ -94,7 +94,7 @@ function TablaManga({ datos = [], onEditar, onCambiarProgreso = () => {} }) {
               </td>
 
               {/*editar*/}
-              <td>
+              <td className={styles.actionCell}>
                 <a
                   className={styles.editLink}
                   href="#"

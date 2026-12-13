@@ -295,4 +295,26 @@ button.btn {
     color: transparent;
 }
 
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .navbar__left,
+  .navbar__right {
+    flex: 1 1 auto;
+  }
+
+  .navbar__right {
+    justify-content: flex-end;
+  }
+
+  .navbar__center {
+    order: 3;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+}
+
 

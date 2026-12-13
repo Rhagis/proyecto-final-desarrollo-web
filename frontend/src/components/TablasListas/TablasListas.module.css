@@ -565,9 +565,97 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .tableWrap {
+    overflow-x: hidden;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
   .table th,
   .table td {
-    padding: 0.7rem;
+    display: block;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .indexCell {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: start;
+    width: auto;
+    padding: 0;
+    font-size: var(--text-sm);
+  }
+
+  .indexCell::after {
+    content: " -";
+  }
+
+  .table td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  .titleCell {
+    grid-column: 2;
+    grid-row: 1;
+    width: calc(100% - 2.25rem);
+    margin-left: 2.25rem;
+  }
+
+  .titleCell .workLink {
+    display: block;
+    width: 15ch;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .progressCell {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .progressCell:nth-of-type(4) {
+    grid-row: 2;
+  }
+
+  .progressCell:nth-of-type(5) {
+    grid-row: 3;
+  }
+
+  .actionCell {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .table tr:has(.progressCell:nth-of-type(5)) .actionCell {
+    grid-row: 3;
   }
 
   .modalActions {

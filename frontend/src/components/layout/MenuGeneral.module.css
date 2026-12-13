@@ -14,6 +14,11 @@
   border-radius: 1.5rem;
 }
 
+.menuToggle,
+.overlay {
+  display: none;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -112,25 +117,71 @@
 }
 
 @media (max-width: 768px) {
+  .menuToggle {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0;
+    border: 1.5px solid var(--menu-border-color, rgba(3, 43, 92, 0.9));
+    border-radius: 50%;
+    background: var(--menu-background, hsl(228, 48%, 12%));
+    color: var(--color-text);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .menuToggle span {
+    width: 1.35rem;
+    height: 2px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 299;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(7, 10, 22, 0.65);
+    backdrop-filter: blur(3px);
+  }
+
   .menu {
-    position: static;
-    height: auto;
-    min-height: auto;
-    width: calc(100% - 1.5rem);
-    overflow-y: visible;
-    margin: 1rem auto 0;
-    border-right: 1.5px solid var(--menu-border-color, rgba(96, 165, 250, 0.9));
-    border-bottom: 1.5px solid var(--menu-border-color, rgba(96, 165, 250, 0.9));
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 300;
+    width: min(85vw, 20rem);
+    height: 100vh;
+    overflow-y: auto;
+    margin: 0;
+    border-radius: 0 1.5rem 1.5rem 0;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+  }
+
+  .menuAbierto {
+    transform: translateX(0);
   }
 
   .nav,
   .userSection {
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .link,
   .userLink {
-    flex: 1 1 140px;
+    min-width: 0;
   }
 }
