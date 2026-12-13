@@ -22,9 +22,7 @@ const animeListSchema = new mongoose.Schema({
         },
         episodes: {
             type: Number,
-            required: true,
-            default: 0,
-            min: 0
+            required: true
         }    
     }],
     animeEnProgreso: [{
@@ -42,9 +40,7 @@ const animeListSchema = new mongoose.Schema({
         },    
         episodes: {
             type: Number,
-            required: true,
-            default: 0,
-            min: 0
+            required: true
         }
     }],
     animePlanToWatch: [{
@@ -62,9 +58,7 @@ const animeListSchema = new mongoose.Schema({
         },
         episodes: {
             type: Number,
-            required: true,
-            default: 0,
-            min: 0
+            required: true
         }    
     }],
     animeDropped: [{
@@ -81,9 +75,7 @@ const animeListSchema = new mongoose.Schema({
             required: true
         },
         episodes: {
-            required: true,
-            default: 0,
-            min: 0,
+            type: Number,
             required: true
         }    
     }],
