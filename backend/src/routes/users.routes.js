@@ -1,6 +1,6 @@
 import {login, register, getProfile, logout, getCurrentUser} from '../controllers/users.controller.js';
 import express from 'express';
-import { validarToken } from '../middlewares/auth.middleware.js';
+import { validarToken } from '../middleware/validate.middleware.js';
 
 const router = express.Router();
 
