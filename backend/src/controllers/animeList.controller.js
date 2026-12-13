@@ -1,4 +1,4 @@
-import { AnimeList } from '../models/animeListEntry.model.js';
+import { AnimeList } from '../models/AnimeListEntry.model.js';
 
 const listasPermitidas = [
   'completado',

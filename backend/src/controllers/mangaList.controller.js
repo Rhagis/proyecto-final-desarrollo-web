@@ -1,4 +1,4 @@
-import { MangaList } from '../models/mangaListEntry.model.js';
+import { MangaList } from '../models/MangaListEntry.model.js';
 
 const listasPermitidas = [
   'completado',
