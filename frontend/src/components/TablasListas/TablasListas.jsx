@@ -283,8 +283,8 @@ function TablasListas({
               //consulto el detalle segun el tipo de contenido
               const url =
                 tipoContenido === "anime"
-                  ? `http://localhost:3000/anime/${obra.animeid}`
-                  : `http://localhost:3000/mangas/${obra.mangaid}`;
+                  ? `/api/anime/${obra.animeid}`
+                  : `/api/mangas/${obra.mangaid}`;
               
               const response = await axios.get(url);
 

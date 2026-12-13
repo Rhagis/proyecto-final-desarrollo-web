@@ -51,7 +51,7 @@ function MangaDetail() {
     const cargarManga = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:3000/mangas/${mangaId}`,
+          `/api/mangas/${mangaId}`,
         );
         const mangaEncontrado = response.data?.data?.Media;
 

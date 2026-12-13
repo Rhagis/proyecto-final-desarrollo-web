@@ -3,7 +3,7 @@ import axios from "axios";
 //obtiene los animes de la temporada actual
 export const getCurrentSeason = async (page = 1, perPage = 50) => {
     const response = await axios.get(
-        "http://localhost:3000/anime/current-season",
+        "/api/anime/current-season",
         {
             params: { page, perPage }
         }
@@ -29,7 +29,7 @@ export const getAllCurrentSeasonAnime = async () => {
 
 export const getTopRatedAnime = async () => {
     const response = await axios.get(
-        "http://localhost:3000/anime",
+        "/api/anime",
         {
             params: {
                 page: 1,
@@ -44,7 +44,7 @@ export const getTopRatedAnime = async () => {
 
 export const getAnimeByGenre = async (genre) => {
     const response = await axios.get(
-        "http://localhost:3000/anime",
+        "/api/anime",
         {
             params: {
                 page: 1,
@@ -66,7 +66,7 @@ export const getAnimePage = async ({
     search
 } = {}) => {
     const response = await axios.get(
-        "http://localhost:3000/anime",
+        "/api/anime",
         {
             params: { page, perPage, sort, genre, search }
         }
@@ -87,6 +87,6 @@ export const getAnimePage = async ({
 };
 
 export const getAnimeCatalog = async () => {
-    const response = await axios.get("http://localhost:3000/anime/catalog");
+    const response = await axios.get("/api/anime/catalog");
     return response.data;
 };

@@ -47,7 +47,7 @@ function AnimeDetail({ isLoggedIn }) {
     const cargarAnime = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:3000/anime/${animeId}`,
+          `/api/anime/${animeId}`,
         );
         const animeEncontrado = response.data?.data?.Media;
 

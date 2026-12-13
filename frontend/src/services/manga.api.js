@@ -3,7 +3,7 @@ import axios from "axios";
 //obtengo mangas actualemte en publicacion, ordenados por el criiterio que quiera
 export const getMangasEnPublicacion = async (sort = "POPULARITY_DESC") => {
     const response = await axios.get(
-        "http://localhost:3000/mangas",
+        "/api/mangas",
         {
             params: {
                 status: "RELEASING",
@@ -20,7 +20,7 @@ export const getMangasEnPublicacion = async (sort = "POPULARITY_DESC") => {
 export const getMangasMejorPuntuados = async () => {
     try {
         const response = await axios.get(
-            "http://localhost:3000/mangas/mejor-puntuados",
+            "/api/mangas/mejor-puntuados",
             {
                 params: {
                     page: 1,
@@ -39,7 +39,7 @@ export const getMangasMejorPuntuados = async () => {
 
 export const getMangaByGenre = async (genre) => {
     const response = await axios.get(
-        "http://localhost:3000/mangas",
+        "/api/mangas",
         {
             params: {
                 page: 1,
@@ -62,7 +62,7 @@ export const getMangaPage = async ({
     search
 } = {}) => {
     const response = await axios.get(
-        "http://localhost:3000/mangas",
+        "/api/mangas",
         {
             params: { page, perPage, sort, status, genre, search }
         }
@@ -83,6 +83,6 @@ export const getMangaPage = async ({
 };
 
 export const getMangaCatalog = async () => {
-    const response = await axios.get("http://localhost:3000/mangas/catalog");
+    const response = await axios.get("/api/mangas/catalog");
     return response.data;
 };

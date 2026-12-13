@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000"
+const API_URL = "/api"
 
 //funcion comun para peticiones al backend
 async function handleResponse(response) {

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000";
+const API_URL = "/api";
 
 async function request(path, { method = "GET", body } = {}) {
   const response = await fetch(`${API_URL}${path}`, {
