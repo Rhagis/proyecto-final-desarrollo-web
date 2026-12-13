@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import animeRoutes from './routes/anime.routes.js';
 import animeListRoutes from './routes/animeList.routes.js';
 import homeRoutes from './routes/home.routes.js';
+import conectarDB from './config/db.js';
 const app = express();
 
 app.use(express.json());
@@ -15,6 +16,17 @@ app.use(cors({
     credentials: true
 }));
 app.use(cookieParser());
+if(process.env.VERCEL === '1') {
+    app.use(async (req, res, next) => {
+        try {
+            await conectarDB();
+            next();
+        } catch (error) {
+            console.error(error.message);
+            res.status(503).json({ error: "Servicio no disponible" });
+        }
+    });
+}
 app.use("/users", usersRoutes);
 app.use("/manga-list", mangaListRoutes);
 app.use("/mangas", mangasRoutes);

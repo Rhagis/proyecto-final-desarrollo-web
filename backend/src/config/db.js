@@ -1,23 +1,26 @@
 import mongoose from "mongoose";
 
+let connectionPromise = null;
+
 const conectarDB = async () => {
-  try {
-    console.log("Intentando conectar a MongoDB Atlas...");
-    console.log("URI cargada:", Boolean(process.env.MONGODB_URI));
+    if (mongoose.connection.readyState === 1) {
+        return mongoose.connection;
+    }
 
-    await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 10000
-    });
+    if (!connectionPromise) {
+        connectionPromise = mongoose.connect(
+            process.env.MONGODB_URI,
+            {
+                serverSelectionTimeoutMS: 10000
+            }
+        ).catch(error => {
+            connectionPromise = null;
+            throw error;
+        });
+    }
 
-    console.log("MongoDB conectado correctamente");
-  } catch (error) {
-    console.error("Error al conectar MongoDB:");
-    console.error("Nombre:", error.name);
-    console.error("Mensaje:", error.message);
-    console.error("Código:", error.code);
-
-    process.exit(1);
-  }
+    await connectionPromise;
+    return mongoose.connection;
 };
 
 export default conectarDB;
