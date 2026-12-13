@@ -29,7 +29,7 @@ Crear un archivo `.env` en `backend/` con al menos:
 
 En `frontend/` puedes definir (opcional):
 
-- `VITE_API_URL` — URL base hacia la API (ej: `http://localhost:3000/api`)
+- `VITE_API_URL` — URL base hacia la API (ej: `/api/api`)
 
 ## Instalación y ejecución
 

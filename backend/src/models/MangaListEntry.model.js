@@ -22,11 +22,15 @@ const mangaListSchema = new mongoose.Schema({
         },    
         episodes:{
             type: Number,
-            required: true
+            required: true,
+            default: 0,
+            min: 0
         },
         volumes:{
             type: Number,
-            required: true
+            required: true,
+            default: 0,
+            min: 0
         }
     }],
     mangaEnProgreso: [{
@@ -44,7 +48,9 @@ const mangaListSchema = new mongoose.Schema({
         },
         episodes:{
             type: Number,
-            required: true
+            required: true,
+            default: 0,
+            min: 0
         },
         volumes:{
             type: Number,
@@ -66,11 +72,15 @@ const mangaListSchema = new mongoose.Schema({
         },
         episodes:{
             type: Number,
-            required: true
+            required: true,
+            default: 0,
+            min: 0
         },
         volumes:{
             type: Number,
-            required: true
+            required: true,
+            default: 0,
+            min: 0
         }
     }],
     mangaDropped: [{
@@ -88,11 +98,15 @@ const mangaListSchema = new mongoose.Schema({
         },
         episodes:{
             type: Number,
-            required: true
+            required: true,
+            default: 0,
+            min: 0
         },
         volumes:{
             type: Number,
-            required: true
+            required: true,
+            default: 0,
+            min: 0  
         }
     }],
 
